@@ -1,600 +1,347 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Receive · Transfera</title>
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20260510a">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=20260619a">
-<style>
-  /* ── Page-level overrides ── */
-  body { background: #080606; }
-
-  .top-strip {
-    padding: 0 32px;
-    min-height: 52px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    background: rgba(6,4,4,0.97);
-    backdrop-filter: blur(16px);
-  }
-
-  .strip-cell.brand a {
-    font-family: 'Playfair Display', serif;
-    font-style: italic;
-    font-size: 1.15rem;
-    color: #e8e0d5;
-    letter-spacing: 0.01em;
-  }
-
-  .bottom-strip { margin-top: 44px; }
-
-  /* ── Content block ── */
-  .grid.single { max-width: 600px; padding-top: 20px; }
-
-  .block {
-    padding: 52px 0 44px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
-
-  .block h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: 2.4rem;
-    font-weight: 700;
-    color: #e8e0d5;
-    margin-bottom: 10px;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-
-  .block-sub {
-    color: #4a3a3a;
-    font-size: 0.88rem;
-    font-weight: 300;
-    line-height: 1.65;
-    margin-bottom: 18px;
-  }
-
-  /* ── Status row ── */
-  .recv-status-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 28px;
-  }
-  .recv-status-tag {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    padding: 4px 10px;
-    border: 1px solid rgba(255,255,255,0.07);
-    color: #4a3a3a;
-    border-radius: 3px;
-  }
-  .recv-status-tag.active {
-    border-color: rgba(180,30,30,0.35);
-    color: #b41e1e;
-    background: rgba(180,30,30,0.06);
-  }
-  .recv-status-tag.success {
-    border-color: rgba(76,175,106,0.35);
-    color: #4caf6a;
-    background: rgba(76,175,106,0.06);
-  }
-
-  /* ── Filename box ── */
-  .filename {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.82rem;
-    color: #e8e0d5;
-    background: rgba(14,10,10,0.9);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-left: 2px solid rgba(180,30,30,0.5);
-    padding: 12px 16px;
-    word-break: break-all;
-    margin-bottom: 8px;
-    border-radius: 0 3px 3px 0;
-    letter-spacing: 0.02em;
-  }
-
-  .size-info {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.65rem;
-    color: #3a2a2a;
-    letter-spacing: 0.12em;
-    margin-bottom: 20px;
-    text-transform: uppercase;
-  }
-
-  /* ── Transport label ── */
-  .transport {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.58rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(180,30,30,0.6);
-    margin-bottom: 14px;
-  }
-
-  /* ── Progress ── */
-  .progress-wrap { width: 100%; margin: 16px 0 8px; }
-  .progress-bar {
-    background: rgba(20,14,14,0.9);
-    border: 1px solid rgba(255,255,255,0.06);
-    height: 3px;
-    overflow: hidden;
-    border-radius: 0;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #8f1414, #c42424);
-    width: 0%;
-    transition: width 0.15s linear;
-    box-shadow: 0 0 8px rgba(180,30,30,0.6);
-  }
-  .progress-text {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.65rem;
-    color: #3a2a2a;
-    margin-top: 8px;
-    letter-spacing: 0.1em;
-  }
-  .speed-info {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.6rem;
-    color: #2a1a1a;
-    margin-top: 4px;
-    letter-spacing: 0.08em;
-  }
-
-  /* ── Checkmark ── */
-  .checkmark {
-    font-size: 1.2rem;
-    color: #4caf6a;
-    margin-bottom: 10px;
-    font-family: 'IBM Plex Mono', monospace;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .checkmark::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: rgba(76,175,106,0.15);
-    max-width: 80px;
-  }
-
-  /* ── Dots ── */
-  .dots { display: flex; gap: 5px; margin: 20px 0 4px; }
-  .dots span {
-    width: 5px; height: 5px;
-    background: rgba(180,30,30,0.5);
-    border-radius: 50%;
-    animation: blink 1.4s step-end infinite;
-  }
-  .dots span:nth-child(2) { animation-delay: 0.2s; }
-  .dots span:nth-child(3) { animation-delay: 0.4s; }
-
-  /* ── Error state ── */
-  .error-label {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.6rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: rgba(180,30,30,0.6);
-    margin-bottom: 14px;
-  }
-  #errmsg {
-    font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.82rem;
-    color: #e8e0d5;
-    background: rgba(180,30,30,0.07);
-    border: 1px solid rgba(180,30,30,0.2);
-    border-left: 2px solid rgba(180,30,30,0.6);
-    padding: 12px 16px;
-    border-radius: 0 3px 3px 0;
-    word-break: break-all;
-  }
-
-  /* main gets bottom padding for fixed footer */
-  main { padding-bottom: 64px; }
-
-/* ── Unified Transfera Design System Overrides ── */
-:root {
-  --bg:             #09090B;
-  --bg-2:           #111114;
-  --surface:        #111114;
-  --surface-2:      #17171B;
-  --fg:             #F4F4F5;
-  --muted:          #A1A1AA;
-  --dim:            #94949E;
-  --border:         #27272A;
-  --border-strong:  #3F3F46;
-  --accent:         #D9005A;
-  --accent-strong:  #F00064;
-  --accent-soft:    rgba(240, 0, 100, 0.10);
-  --accent-line:    rgba(240, 0, 100, 0.35);
-  --sans:           "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --display:        "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --mono:           "IBM Plex Mono", ui-monospace, monospace;
-}
-
-body {
-  background: #09090B !important;
-  color: #F4F4F5 !important;
-  font-family: var(--sans) !important;
-}
-
-body::before {
-  background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(240, 0, 100, 0.06) 0%, transparent 75%) !important;
-}
-
-.top-strip {
-  background: rgba(9, 9, 11, 0.86) !important;
-  border-bottom: 1px solid #27272A !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  min-height: 56px !important;
-  padding: 0 clamp(16px, 4vw, 40px) !important;
-}
-
-.strip-cell.brand,
-.strip-cell.brand a {
-  font-family: var(--sans) !important;
-  font-style: normal !important;
-  font-weight: 600 !important;
-  font-size: 15px !important;
-  letter-spacing: -0.01em !important;
-  color: #F4F4F5 !important;
-}
-
-.strip-cell.brand em { font-style: normal !important; }
-
-.brand-seal-live {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid #27272A;
-  background: #111114;
-  flex-shrink: 0;
-}
-
-.strip-cell.status.live { color: #10B981 !important; }
-.strip-cell.status.live .dot { background: #10B981 !important; box-shadow: none !important; }
-
-.block { border-bottom-color: #27272A !important; }
-.block h1, .block h2 {
-  font-family: var(--sans) !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.025em !important;
-  color: #F4F4F5 !important;
-}
-
-.stage-kicker {
-  border: 1px solid #27272A !important;
-  background: #111114 !important;
-  color: #A1A1AA !important;
-  letter-spacing: 0.04em !important;
-  text-transform: none !important;
-  font-size: 0.75rem !important;
-}
-.stage-kicker::before {
-  background: #F00064 !important;
-  box-shadow: none !important;
-  animation: none !important;
-}
-
-.live-steps-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 6px 12px;
-  border: 1px solid #27272A;
-  border-radius: 8px;
-  background: #111114;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: #94949E;
-}
-.live-steps-bar .step-active { color: #F4F4F5; font-weight: 600; }
-.live-steps-bar .step-sep { color: #52525B; }
-
-.live-key-panel, .live-qr-panel {
-  background: #111114 !important;
-  border: 1px solid #27272A !important;
-  border-radius: 12px !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-.live-key-panel:hover, .live-qr-panel:hover {
-  border-color: #3F3F46 !important;
-  box-shadow: none !important;
-}
-
-.panel-label {
-  color: #A1A1AA !important;
-  letter-spacing: 0.04em !important;
-  font-size: 0.75rem !important;
-}
-.panel-label span { color: #F00064 !important; }
-
-.phrase-display {
-  background: #09090B !important;
-  border: 1px solid #27272A !important;
-  border-radius: 8px !important;
-}
-.phrase-display::before { display: none !important; }
-.phrase-display .phrase-words { color: #F4F4F5 !important; }
-.phrase-hint { color: #94949E !important; }
-
-button.cta.cta-primary, a.cta.cta-primary, .cta-primary {
-  background: #D9005A !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-  font-family: var(--sans) !important;
-  font-weight: 600 !important;
-  font-size: 0.875rem !important;
-  letter-spacing: -0.01em !important;
-  text-transform: none !important;
-  color: #FFFFFF !important;
-  min-height: 42px !important;
-}
-button.cta.cta-primary:hover, a.cta.cta-primary:hover, .cta-primary:hover {
-  background: #F00064 !important;
-}
-
-.code-block {
-  background: #09090B !important;
-  border: 1px solid #27272A !important;
-  border-radius: 8px !important;
-}
-
-.network-notice {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px solid #27272A;
-  border-radius: 8px;
-  background: #17171B;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: #A1A1AA;
-}
-.network-notice strong {
-  display: block;
-  color: #F4F4F5;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.network-notice p { margin: 0 0 8px 0; color: #A1A1AA; }
-.network-notice a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #FF4D94 !important;
-  font-weight: 500;
-  text-decoration: none;
-}
-.network-notice a:hover { text-decoration: underline; }
-
-#multi-recipient-check {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  border: 1px solid #3F3F46;
-  border-radius: 4px;
-  background: #09090B;
-  display: inline-grid;
-  place-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-#multi-recipient-check::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  transform: scale(0);
-  transition: transform 120ms ease-in-out;
-  box-shadow: inset 1em 1em #FFFFFF;
-  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-#multi-recipient-check:checked { background: #D9005A; border-color: #D9005A; }
-#multi-recipient-check:checked::before { transform: scale(1); }
-
-.drop-zone {
-  background: #111114 !important;
-  border: 1px dashed #3F3F46 !important;
-  border-radius: 12px !important;
-}
-.drop-zone:hover, .drop-zone.dragover {
-  border-color: #F00064 !important;
-  background: #17171B !important;
-}
-
-.progress-bar { background: #27272A !important; }
-.progress-fill { background: #F00064 !important; }
-
-.recv-status-tag {
-  border-color: #27272A !important;
-  color: #94949E !important;
-  background: #111114 !important;
-}
-.recv-status-tag.active {
-  border-color: rgba(240, 0, 100, 0.35) !important;
-  color: #FF4D94 !important;
-  background: rgba(240, 0, 100, 0.10) !important;
-}
-.recv-status-tag.success {
-  border-color: rgba(16, 185, 129, 0.35) !important;
-  color: #10B981 !important;
-  background: rgba(16, 185, 129, 0.10) !important;
-}
-
-.filename {
-  background: #111114 !important;
-  border: 1px solid #27272A !important;
-  border-left: 2px solid #F00064 !important;
-  border-radius: 0 8px 8px 0 !important;
-  color: #F4F4F5 !important;
-}
-.size-info { color: #94949E !important; }
-.transport { color: #FF4D94 !important; }
-
-.live-footer {
-  background: #09090B !important;
-  border-top: 1px solid #27272A !important;
-}
-.live-footer .footer-status i { background: #10B981 !important; }
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Receive · Transfera</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20260510a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/live.css">
 </head>
 <body>
 
-<header class="top-strip">
-  <div class="strip-cell brand" style="display:flex;align-items:center;gap:10px;">
-    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-      <span class="brand-seal-live">
-        <img src="/static/logo.png" alt="" aria-hidden="true" style="width:20px;height:20px;object-fit:contain;" />
-      </span>
-      <span>Transfera</span>
-    </a>
-  </div>
-  <div class="strip-cell spacer"></div>
-  <div class="strip-cell status" id="ws-status"><span class="dot"></span>CONNECTING</div>
-  <button type="button" id="theme-toggle" class="strip-cell port-btn" style="display:none;" aria-hidden="true">
-    THEME <span id="theme-icon">●</span>
-  </button>
-  <a href="/" class="strip-cell port-btn">HOME <span class="arrow">↗</span></a>
-</header>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-link" aria-label="Transfera home">
+          <span class="brand-icon">
+            <img src="/static/logo.png" alt="" width="18" height="18" aria-hidden="true">
+          </span>
+          <span>Transfera</span>
+        </a>
+        <span class="role-chip">Live Receive</span>
+      </div>
 
-<main>
-  <div class="grid single">
+      <div class="top-actions">
+        <div class="gateway-status" id="ws-status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>Connecting
+        </div>
+        <button type="button" id="theme-toggle" class="hidden" aria-hidden="true">
+          <span id="theme-icon"></span>
+        </button>
+        <a href="/live" class="nav-pill hide-xs">Send files <span aria-hidden="true">↗</span></a>
+        <a href="/" class="nav-pill">Home <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
 
-    <section id="joining" class="block">
-      <div class="recv-status-row">
-        <span class="recv-status-tag active">Joining</span>
-      </div>
-      <h2>Connecting</h2>
-      <p class="block-sub">Reaching the Secure Gateway. Once paired with the Origin Node, we negotiate a direct encrypted connection.</p>
-      <div class="dots"><span></span><span></span><span></span></div>
-    </section>
+  <main class="stage-main">
+    <div class="transfer-card" id="transfer-card" data-state="joining">
 
-    <section id="waiting" class="block hidden">
-      <div class="recv-status-row">
-        <span class="recv-status-tag active">Paired</span>
-        <span class="recv-status-tag">Waiting for files</span>
+      <!-- Stage Stepper -->
+      <div class="card-stepper" aria-label="Receive stages">
+        <div class="step-pill is-active" data-step="joining">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Connect</span>
+        </div>
+        <div class="step-pill" data-step="waiting">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Pair</span>
+        </div>
+        <div class="step-pill" data-step="receiving">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Receive</span>
+        </div>
+        <div class="step-pill" data-step="complete">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Complete</span>
+        </div>
       </div>
-      <h2>Ready to<br><em style="color:rgba(180,30,30,0.8)">Receive</em></h2>
-      <p class="block-sub">You're paired with the Origin Node. As soon as they select files, streaming begins automatically.</p>
-      <div class="dots"><span></span><span></span><span></span></div>
-    </section>
 
-    <section id="negotiating" class="block hidden">
-      <div class="recv-status-row">
-        <span class="recv-status-tag active">Negotiating</span>
-      </div>
-      <h2>Establishing<br>Direct Link</h2>
-      <p class="block-sub">Negotiating a peer-to-peer WebRTC channel. The Secure Gateway only sees encrypted signaling bytes.</p>
-      <div class="dots"><span></span><span></span><span></span></div>
-    </section>
+      <div class="card-body">
 
-    <section id="receiving" class="block hidden">
-      <div class="recv-status-row">
-        <span class="recv-status-tag active">Live</span>
-        <span class="recv-status-tag" id="transport-tag">Receiving</span>
-      </div>
-      <h2>Receiving</h2>
-      <div class="transport" id="transport"></div>
-      <div class="filename" id="filename">-</div>
-      <div class="size-info" id="recv-size"></div>
-      <p class="block-sub" id="recv-session-hint"></p>
-      <div class="progress-wrap">
-        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-        <div class="progress-text" id="ptext">0%</div>
-      </div>
-      <div class="speed-info" id="speed"></div>
-      <div class="speed-chart-container" style="margin-top:24px; position:relative;">
-        <canvas id="speed-chart" width="480" height="120" style="width:100%; height:120px; display:block; border-radius:8px; border:1px solid rgba(255,0,104,0.15); background:rgba(30,3,19,0.8);"></canvas>
-      </div>
-    </section>
+        <!-- 1. Connecting -->
+        <section id="joining" class="block">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <progress aria-label="Connecting to Secure Gateway" class="loading-spinner"></progress>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">Joining Session</div>
+              <h1>Connecting</h1>
+            </div>
+          </div>
+          <p class="block-sub">Reaching the Secure Gateway. Once paired with the Origin Node, Transfera negotiates a direct encrypted channel.</p>
+        </section>
 
-    <section id="ready-more" class="block hidden">
-      <div class="checkmark">✓ Batch delivered</div>
-      <div class="recv-status-row" style="margin-top:16px">
-        <span class="recv-status-tag success">Complete</span>
-        <span class="recv-status-tag" id="paused-transport-tag">-</span>
-      </div>
-      <h2>Batch<br><em style="color:rgba(180,30,30,0.8)">Complete</em></h2>
-      <div class="transport" id="paused-transport"></div>
-      <div class="filename" id="paused-name">-</div>
-      <div class="size-info" id="paused-size"></div>
-      <p class="block-sub" id="paused-total-session"></p>
-      <p class="block-sub">Stay on this page - the Origin Node can send another batch using the same session.</p>
-      <div class="dots"><span></span><span></span><span></span></div>
-    </section>
+        <!-- 2. Waiting / Paired -->
+        <section id="waiting" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <progress aria-label="Waiting for Origin Node to send files" class="loading-spinner"></progress>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">Paired · Ready</div>
+              <h1>Waiting for files</h1>
+            </div>
+          </div>
 
-    <section id="received-text" class="block hidden">
-      <div class="recv-status-row">
-        <span class="recv-status-tag success">Delivered</span>
-        <span class="recv-status-tag" id="text-transport-tag">DirectLink</span>
-      </div>
-      <h2>Received Text</h2>
-      <p class="block-sub">The sender shared a text snippet or web link. Decrypted in browser.</p>
-      <div style="margin:20px 0;">
-        <textarea id="textoutput" readonly style="width:100%;height:140px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:12px;font-family:var(--mono);font-size:0.85rem;resize:vertical;outline:none;border-left:2px solid var(--accent);"></textarea>
-      </div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;">
-        <button type="button" class="cta cta-primary" id="copy-text-btn" style="flex:1;justify-content:center;">Copy to Clipboard</button>
-        <a href="#" target="_blank" rel="noopener" id="open-link-btn" class="cta" style="display:none;border:1px solid var(--border);justify-content:center;align-items:center;text-decoration:none;font-family:var(--mono);font-size:0.75rem;padding:0 20px;text-transform:uppercase;letter-spacing:0.05em;">Open Link ↗</a>
-        <button type="button" class="cta" id="continue-session-btn" style="display:none;border:1px solid var(--border);justify-content:center;align-items:center;text-transform:uppercase;font-family:var(--mono);font-size:0.75rem;letter-spacing:0.05em;padding:0 20px;">Continue</button>
-      </div>
-    </section>
+          <div class="recv-status-row">
+            <span class="recv-status-tag success">Paired</span>
+            <span class="recv-status-tag">Origin Node online</span>
+          </div>
 
-    <section id="complete" class="block hidden">
-      <div class="checkmark">✓ Session ended</div>
-      <div class="recv-status-row" style="margin-top:16px">
-        <span class="recv-status-tag success">Done</span>
+          <p class="block-sub">Keep this tab open. As soon as the Origin Node selects files or clipboard text, streaming starts automatically.</p>
+
+          <dl class="meta-panel meta-grid">
+            <div class="meta-item">
+              <dt>Transport</dt>
+              <dd>WebRTC Direct</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Cipher</dt>
+              <dd>AES-256-GCM / NaCl</dd>
+            </div>
+            <div class="meta-item">
+              <dt>Server disk</dt>
+              <dd class="is-emerald">0 bytes stored</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 3a. Negotiating WebRTC -->
+        <section id="negotiating" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <progress aria-label="Negotiating peer-to-peer WebRTC link" class="loading-spinner"></progress>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">ICE / SDP Handshake</div>
+              <h1>Establishing direct link</h1>
+            </div>
+          </div>
+          <p class="block-sub">Negotiating a peer-to-peer WebRTC DataChannel. The Secure Gateway only relays encrypted signaling messages.</p>
+        </section>
+
+        <!-- 3b. Receiving Live -->
+        <section id="receiving" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">Streaming Encrypted Bytes</div>
+              <h2>Receiving</h2>
+            </div>
+          </div>
+
+          <div class="recv-status-row">
+            <span class="recv-status-tag active">Live</span>
+            <span class="recv-status-tag" id="transport-tag">Encrypted</span>
+          </div>
+
+          <div class="transport-badge" id="transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="filename">-</div>
+            </div>
+            <div class="size-info" id="recv-size"></div>
+          </div>
+
+          <p class="session-hint" id="recv-session-hint" aria-live="polite"></p>
+
+          <div class="progress-wrap">
+            <progress id="progress" class="transfer-progress" max="100" value="0" aria-label="Download progress"></progress>
+            <div class="progress-stats">
+              <span class="progress-text" id="ptext">0%</span>
+              <span class="speed-info" id="speed"></span>
+            </div>
+          </div>
+
+          <div class="speed-chart-panel">
+            <div class="speed-chart-label">Live throughput</div>
+            <canvas id="speed-chart" width="480" height="112"></canvas>
+          </div>
+        </section>
+
+        <!-- 4a. Batch Complete / Ready for More -->
+        <section id="ready-more" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Verified &amp; Saved</div>
+              <h2>Batch complete</h2>
+            </div>
+          </div>
+
+          <div class="recv-status-row">
+            <span class="recv-status-tag success">Saved locally</span>
+            <span class="recv-status-tag" id="paused-transport-tag">Session active</span>
+          </div>
+
+          <div class="transport-badge" id="paused-transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge is-success" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="paused-name">-</div>
+            </div>
+            <div class="size-info" id="paused-size"></div>
+          </div>
+
+          <p class="session-hint" id="paused-total-session" aria-live="polite"></p>
+          <div class="qr-wait-row" style="margin-top:14px;">
+            <progress aria-label="Listening for next batch" class="loading-spinner is-emerald"></progress>
+            <span>Ready for another batch from Origin Node</span>
+          </div>
+        </section>
+
+        <!-- 4b. Received Text Snippet -->
+        <section id="received-text" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Delivered</div>
+              <h2>Received text</h2>
+            </div>
+          </div>
+
+          <div class="recv-status-row">
+            <span class="recv-status-tag success">Decrypted locally</span>
+            <span class="recv-status-tag" id="text-transport-tag">DirectLink</span>
+          </div>
+
+          <p class="block-sub">The Origin Node shared a text snippet or link encrypted end-to-end.</p>
+
+          <div style="margin-top:16px;">
+            <label for="textoutput" class="field-label">Decrypted content</label>
+            <textarea id="textoutput" class="clip-textarea" readonly></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="copy-text-btn">Copy to Clipboard</button>
+            <a href="#" target="_blank" rel="noopener" id="open-link-btn" class="btn-secondary" style="display:none;">Open Link ↗</a>
+            <button type="button" class="btn-secondary" id="continue-session-btn" style="display:none;">Continue</button>
+          </div>
+        </section>
+
+        <!-- 4c. Session Complete -->
+        <section id="complete" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Decrypted Locally</div>
+              <h2>Transfer complete</h2>
+            </div>
+          </div>
+
+          <div class="recv-status-row">
+            <span class="recv-status-tag success">Done</span>
+          </div>
+
+          <div class="transport-badge" id="done-transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge is-success" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="done-name">-</div>
+            </div>
+            <div class="size-info" id="done-size"></div>
+          </div>
+
+          <p class="block-sub">If any files did not save automatically, check your downloads folder or allow multiple downloads for this site.</p>
+
+          <div class="action-row">
+            <a href="/live" class="btn-primary">Send files</a>
+            <a href="/" class="btn-secondary">Back to Home</a>
+          </div>
+        </section>
+
+        <!-- 5. Error -->
+        <section id="error" class="block hidden" role="alert">
+          <div class="state-head">
+            <div class="state-icon-box is-error">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-error">Connection Failed</div>
+              <h2>Could not complete transfer</h2>
+            </div>
+          </div>
+
+          <div class="error-box" id="errmsg">-</div>
+          <p class="block-sub">Check that the Origin Node session is still active, then reload to reconnect.</p>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" onclick="location.reload()">Reload</button>
+            <a href="/" class="btn-secondary">Back to Home</a>
+          </div>
+        </section>
+
       </div>
-      <h2>Transfer<br><em style="color:rgba(180,30,30,0.8)">Complete</em></h2>
-      <div class="transport" id="done-transport"></div>
-      <div class="filename" id="done-name">-</div>
-      <div class="size-info" id="done-size"></div>
-      <p class="block-sub">If downloads were blocked, check your downloads folder or allow multiple downloads for this site.</p>
-    </section>
 
-    <section id="error" class="block hidden">
-      <div class="recv-status-row">
-        <span class="recv-status-tag active">Error</span>
+      <div class="card-footer">
+        <span class="card-footer-lock">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>AES-256-GCM · NaCl secretbox</span>
+        </span>
+        <span class="font-mono">Local decrypt only</span>
       </div>
-      <h2>Connection<br>Failed</h2>
-      <div id="errmsg">-</div>
-      <p class="block-sub" style="margin-top:16px">Reload to try again.</p>
-    </section>
+    </div>
+  </main>
 
-  </div>
-</main>
-
-<footer class="bottom-strip live-footer">
-  <div class="footer-brand">
-    <span class="brand-seal-live" style="width:26px;height:26px;border-radius:6px;">
-      <img src="/static/logo.png" alt="" aria-hidden="true" style="width:16px;height:16px;object-fit:contain;" />
-    </span>
-    <span>Transfera</span>
-  </div>
-  <div class="footer-status">
-    <span><i></i> End-to-end encrypted</span>
-    <span>Local decrypt only</span>
-  </div>
-  <a class="footer-home" href="/">Home <span aria-hidden="true">↗</span></a>
-</footer>
+  <footer class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <span>End-to-end encrypted · Keys never leave your browser</span>
+      <div class="bottom-links">
+        <a href="/live">Send files</a>
+        <a href="/">Home</a>
+      </div>
+    </div>
+  </footer>
 
 <script src="/static/nacl-fast.min.js"></script>
 <script src="/static/transfera-protocol.js"></script>
@@ -602,6 +349,13 @@ button.cta.cta-primary:hover, a.cta.cta-primary:hover, .cta-primary:hover {
 const NEGOTIATE_TIMEOUT_MS=15000;
 
 function $(id){return document.getElementById(id)}
+
+function setProgress(pct){
+  const bar=$('progress');
+  if(!bar)return;
+  const clamped=Math.max(0,Math.min(100,Number(pct)||0));
+  bar.value=clamped;
+}
 
 function b64decode(s){
   s=s.replace(/-/g,'+').replace(/_/g,'/');
@@ -617,7 +371,6 @@ function formatSpeed(bps){
   return (bps/1048576).toFixed(1)+' MB/s';
 }
 
-// ── Speed Chart Visualizer Class ──
 class SpeedChart {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
@@ -632,12 +385,14 @@ class SpeedChart {
   resize() {
     if (!this.canvas) return;
     const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     this.canvas.width = rect.width * (window.devicePixelRatio || 1);
     this.canvas.height = rect.height * (window.devicePixelRatio || 1);
     this.draw();
   }
 
   addPoint(speedBps) {
+    if (this.canvas && this.canvas.width === 0) this.resize();
     this.history.push(speedBps);
     if (this.history.length > this.maxPoints) {
       this.history.shift();
@@ -656,13 +411,11 @@ class SpeedChart {
     const W = this.canvas.width;
     const H = this.canvas.height;
     ctx.clearRect(0, 0, W, H);
-
     if (this.history.length === 0) return;
 
-    let maxSpeed = Math.max(...this.history, 1024 * 1024); // at least 1MB/s scale
+    const maxSpeed = Math.max(...this.history, 1024 * 1024);
 
-    // Draw grid lines
-    ctx.strokeStyle = 'rgba(255, 0, 104, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1;
     const gridLines = 4;
     for (let i = 1; i < gridLines; i++) {
@@ -675,53 +428,79 @@ class SpeedChart {
 
     const points = this.history;
     const step = W / (this.maxPoints - 1);
-    
-    // Draw fill area under the line
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, 'rgba(255, 0, 104, 0.25)');
-    gradient.addColorStop(1, 'rgba(255, 0, 104, 0.0)');
+    gradient.addColorStop(0, 'rgba(240, 0, 100, 0.28)');
+    gradient.addColorStop(1, 'rgba(240, 0, 100, 0.0)');
 
     ctx.beginPath();
     points.forEach((val, idx) => {
       const x = idx * step;
-      const y = H - (val / maxSpeed) * (H - 30) - 15;
-      if (idx === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
+      const y = H - (val / maxSpeed) * (H - 28) - 14;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     });
-    
-    ctx.strokeStyle = '#ff0068';
+
+    ctx.strokeStyle = '#F00064';
     ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Fill
     ctx.lineTo((points.length - 1) * step, H);
     ctx.lineTo(0, H);
     ctx.fillStyle = gradient;
     ctx.fill();
 
-    // Draw current speed value
     const currentSpeed = points[points.length - 1];
-    ctx.fillStyle = '#ff69b4';
-    ctx.font = `11px 'IBM Plex Mono', monospace`;
+    ctx.fillStyle = '#F4F4F5';
+    ctx.font = `12px 'JetBrains Mono', monospace`;
     ctx.textAlign = 'right';
-    
-    let speedText = '';
-    if (currentSpeed < 1024) speedText = currentSpeed.toFixed(0) + ' B/s';
-    else if (currentSpeed < 1048576) speedText = (currentSpeed / 1024).toFixed(1) + ' KB/s';
-    else speedText = (currentSpeed / 1048576).toFixed(1) + ' MB/s';
-    
-    ctx.fillText('Live: ' + speedText, W - 15, 25);
+    ctx.fillText('Live: ' + formatSpeed(currentSpeed), W - 12, 22);
   }
 }
+
+const STATE_TO_STEP = {
+  joining: 0,
+  waiting: 1,
+  negotiating: 1,
+  receiving: 2,
+  'ready-more': 3,
+  'received-text': 3,
+  complete: 3,
+};
+
 function show(id){
   ['joining','waiting','negotiating','receiving','ready-more','complete','error','received-text'].forEach(x=>$(x).classList.add('hidden'));
   $(id).classList.remove('hidden');
+
+  const card=$('transfer-card');
+  if(card)card.dataset.state=id;
+
+  const pills=document.querySelectorAll('.step-pill');
+  if(id==='error'){
+    let errored=false;
+    pills.forEach(p=>{
+      if(p.classList.contains('is-active')){
+        p.classList.remove('is-active');
+        p.classList.add('is-error');
+        errored=true;
+      }
+    });
+    if(!errored&&pills[0])pills[0].classList.add('is-error');
+    return;
+  }
+
+  const activeIdx=STATE_TO_STEP[id]??0;
+  pills.forEach((p,idx)=>{
+    p.classList.remove('is-active','is-done','is-error');
+    if(idx<activeIdx||(id==='complete'&&idx===activeIdx)){
+      p.classList.add('is-done');
+    }else if(idx===activeIdx){
+      p.classList.add('is-active');
+    }
+  });
 }
+
 function showError(msg){
   phase='error';
   show('error');
@@ -753,7 +532,6 @@ let totalSavedBytes=0;
 let sessionFinalized=false;
 let filesThisBatch=0;
 let batchBytesSent=0;
-let isMultiRecipient=false;
 let speedChart=null;
 let aesGcmKey=null;
 let aesBytesRemaining=0;
@@ -787,7 +565,7 @@ ws.binaryType='arraybuffer';
 ws.onopen=()=>{
   const s=$('ws-status');
   s.classList.remove('err');s.classList.add('live');
-  s.innerHTML='<span class="dot"></span>SECURE GATEWAY ONLINE';
+  s.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway online';
   if(hasWebCrypto()){importAesGcmKey(keyBytes).then(k=>{aesGcmKey=k;}).catch(()=>{});}
   ws.send(encrypt(encode(MSG_PEER_JOIN,hasWebCrypto()?new Uint8Array([1]):new Uint8Array(0)),keyBytes));
   phase='waiting';
@@ -797,13 +575,12 @@ ws.onopen=()=>{
 ws.onerror=()=>{
   const s=$('ws-status');
   s.classList.remove('live');s.classList.add('err');
-  s.innerHTML='<span class="dot"></span>SECURE GATEWAY OFFLINE';
+  s.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway offline';
   showError('Connection to Secure Gateway lost. Reload to retry.');
 };
 
 ws.onclose=()=>{
-  if(phase==='complete'||phase==='error')return;
-  if(sessionFinalized)return;
+  if(phase==='complete'||phase==='error'||sessionFinalized)return;
   if(phase==='readyMore'){
     finalizeSessionTotals();
     return;
@@ -858,15 +635,11 @@ ws.onmessage=async(evt)=>{
     phase='receiving';
     show('receiving');
     $('transport').textContent='via Secure Gateway · DirectLink unavailable';
+    $('transport-tag').textContent='Gateway relay';
     startTime=performance.now();
     return;
   }
   if(msg.type===MSG_DirectLink_READY){
-    return;
-  }
-
-  if(transport==='ws'){
-    handleDataMessage(msg);
     return;
   }
 };
@@ -903,6 +676,7 @@ async function answerOffer(offerSDP){
     phase='receiving';
     show('receiving');
     $('transport').textContent='direct · WebRTC DataChannel';
+    $('transport-tag').textContent='WebRTC Direct';
     startTime=performance.now();
   };
 
@@ -925,14 +699,7 @@ async function answerOffer(offerSDP){
     }
   };
 
-  dc.onmessage=(evt)=>{enqueueDataFrame(evt.data);return;};
-    const enc=new Uint8Array(evt.data);
-    const dec=decrypt(enc,keyBytes);
-    if(!dec)return;
-    const msg=decode(dec);
-    if(!msg)return;
-    handleDataMessage(msg);
-  };
+  dc.onmessage=(evt)=>{enqueueDataFrame(evt.data);};
 
   await pc.setRemoteDescription({type:'offer',sdp:offerSDP});
   const answer=await pc.createAnswer();
@@ -959,7 +726,7 @@ function handleDataMessage(msg){
     startTime=performance.now();
     $('filename').textContent=metadata.filename;
     $('recv-size').textContent=formatSize(metadata.size);
-    
+
     if (!speedChart) {
       speedChart = new SpeedChart('speed-chart');
     } else {
@@ -979,7 +746,7 @@ function handleDataMessage(msg){
       const speed=elapsed>0?bytesReceived/elapsed:0;
       if (speedChart) speedChart.addPoint(speed);
       requestAnimationFrame(()=>{
-        $('progress').style.width=pct+'%';
+        setProgress(pct);
         $('ptext').textContent=pct+'% · '+formatSize(bytesReceived)+(total?' / '+formatSize(total):'');
         $('speed').textContent=formatSpeed(speed);
       });
@@ -994,7 +761,7 @@ function handleDataMessage(msg){
     try {
       const text = new TextDecoder().decode(msg.payload);
       $('textoutput').value = text;
-      
+
       const openLinkBtn = $('open-link-btn');
       const isUrl = /^(https?:\/\/[^\s]+)$/i.test(text.trim());
       if (isUrl) {
@@ -1003,10 +770,10 @@ function handleDataMessage(msg){
       } else {
         openLinkBtn.style.display = 'none';
       }
-      
+
       $('text-transport-tag').textContent = transport==='DirectLink' ? 'direct · WebRTC' : 'via Secure Gateway';
       show('received-text');
-      
+
       filesReceived++;
       lastSavedName = 'Text Snippet';
       lastSavedSize = msg.payload.length;
@@ -1050,7 +817,7 @@ function finishOneFile(){
   metadata=null;
   bytesReceived=0;
   lastUIUpdate=0;
-  $('progress').style.width='0%';
+  setProgress(0);
   $('ptext').textContent='0%';
   $('speed').textContent='';
   const hint=$('recv-session-hint');
@@ -1061,12 +828,14 @@ function pauseBetweenBatches(){
   phase='readyMore';
   $('paused-name').textContent=filesThisBatch<=1?lastSavedName:(String(filesThisBatch)+' files');
   $('paused-size').textContent=filesThisBatch<=1?formatSize(lastSavedSize):formatSize(batchBytesSent)+' total';
-  $('paused-transport').textContent=transport==='DirectLink'?'direct · WebRTC':'via Secure Gateway';
+  const tr=transport==='DirectLink'?'direct · WebRTC':'via Secure Gateway';
+  $('paused-transport').textContent=tr;
+  $('paused-transport-tag').textContent=transport==='DirectLink'?'WebRTC Direct':'Gateway relay';
   const pt=$('paused-total-session');
   if(pt) pt.textContent=filesReceived>0?`${filesReceived} saved this session (${formatSize(totalSavedBytes)})`:'';
   filesThisBatch=0;
   batchBytesSent=0;
-  
+
   if (lastSavedName !== 'Text Snippet') {
     show('ready-more');
   } else {
@@ -1084,41 +853,12 @@ function finalizeSessionTotals(){
   show('complete');
 }
 
-// Theme switcher
-const themeToggle = $('theme-toggle');
-const themeIcon = $('theme-icon');
-let activeTheme = localStorage.getItem('theme') || 'obsidian';
-document.documentElement.setAttribute('data-theme', activeTheme);
-updateThemeUI();
-
-themeToggle.addEventListener('click', () => {
-  activeTheme = activeTheme === 'matrix' ? 'obsidian' : 'matrix';
-  document.documentElement.setAttribute('data-theme', activeTheme);
-  localStorage.setItem('theme', activeTheme);
-  updateThemeUI();
-});
-
-function updateThemeUI() {
-  if (activeTheme === 'matrix') {
-    themeIcon.style.color = '#22c55e';
-  } else {
-    themeIcon.style.color = '#ef4444';
-  }
-}
-
-// Clipboard action buttons
 $('copy-text-btn').addEventListener('click', () => {
   navigator.clipboard.writeText($('textoutput').value);
   const btn = $('copy-text-btn');
   const oldText = btn.textContent;
-  btn.textContent = 'Copied!';
-  btn.style.borderColor = '#4caf6a';
-  btn.style.color = '#4caf6a';
-  setTimeout(() => {
-    btn.textContent = oldText;
-    btn.style.borderColor = '';
-    btn.style.color = '';
-  }, 1500);
+  btn.textContent = 'Copied to clipboard';
+  setTimeout(() => { btn.textContent = oldText; }, 1500);
 });
 
 $('continue-session-btn').addEventListener('click', () => {

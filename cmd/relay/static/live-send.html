@@ -1,1356 +1,421 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Send live · Transfera</title>
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20260510a">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/style.css?v=20260510b">
-<style>
-/* ══════════════════════════════════════════════════════
-   Transfera Live — Pink/Crimson Design Override
-   Matches home page (image-2) aesthetic
-══════════════════════════════════════════════════════ */
-:root {
-  --bg:             #10020a;
-  --bg-2:           #1e0313;
-  --surface:        #1e0313;
-  --surface-2:      #2a041c;
-  --fg:             #ffffff;
-  --muted:          rgba(255,255,255,0.45);
-  --dim:            rgba(255,255,255,0.2);
-  --border:         rgba(255,0,104,0.12);
-  --border-strong:  rgba(255,0,104,0.25);
-  --accent:         #ff0068;
-  --accent-strong:  #dc143c;
-  --accent-soft:    rgba(255,0,104,0.08);
-  --accent-line:    rgba(255,0,104,0.35);
-  --sans:           'Inter', system-ui, sans-serif;
-  --display:        'Outfit', 'Inter', system-ui, sans-serif;
-  --mono:           'IBM Plex Mono', ui-monospace, monospace;
-}
-
-/* Reset matrix theme to pink */
-[data-theme="matrix"] {
-  --accent:        #ff69b4;
-  --accent-strong: #ff0068;
-  --accent-soft:   rgba(255,105,180,0.08);
-  --accent-line:   rgba(255,105,180,0.35);
-}
-
-/* ── Body & background ── */
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--sans);
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse at 15% 20%, rgba(255,0,104,0.10) 0%, transparent 55%),
-    radial-gradient(ellipse at 85% 75%, rgba(220,20,60,0.07) 0%, transparent 50%);
-}
-
-/* ── Top strip (navbar) ── */
-.top-strip {
-  background: rgba(16,2,10,0.94);
-  border-bottom: 1px solid rgba(255,0,104,0.15);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  font-family: var(--mono);
-}
-
-.strip-cell.brand {
-  font-family: var(--display);
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  font-size: 1.05rem;
-  color: #fff;
-}
-
-.strip-cell.brand a:hover { color: var(--accent); }
-
-.strip-cell.status.live {
-  color: rgba(255,105,180,0.9);
-}
-.strip-cell.status.live .dot {
-  background: #ff0068;
-  box-shadow: 0 0 8px rgba(255,0,104,0.7);
-}
-.strip-cell.status.err { color: #ff6b6b; }
-.strip-cell.status.err .dot { background: #ff6b6b; }
-
-.port-btn:hover { color: var(--accent); }
-
-/* ── Layout grid / main ── */
-.live-transfer-page main.grid.single {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Section blocks ── */
-.block {
-  border-bottom: 1px solid rgba(255,0,104,0.08);
-  padding: 52px 0 44px;
-}
-
-.block h2 {
-  font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
-  font-weight: 700 !important;
-  letter-spacing: -0.03em !important;
-  color: #fff !important;
-  font-size: 1.9rem !important;
-}
-.block h1 {
-  font-family: 'Outfit', 'Inter', system-ui, sans-serif !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.04em !important;
-  color: #fff !important;
-  font-size: 2.6rem !important;
-  line-height: 1.05 !important;
-}
-/* Also override stage kicker block */
-.live-stage-head .stage-kicker {
-  display: inline-flex !important;
-}
-/* Pill button override with !important for specificity */
-button.cta.cta-primary, a.cta.cta-primary, .cta-primary {
-  background: linear-gradient(135deg, #ff0068 0%, #dc143c 100%) !important;
-  border: 1px solid rgba(255,0,104,0.45) !important;
-  border-radius: 999px !important;
-  box-shadow: 0 0 28px rgba(255,0,104,0.4), 0 0 60px rgba(255,0,104,0.12) !important;
-  font-family: 'Inter', system-ui, sans-serif !important;
-  font-weight: 600 !important;
-  font-size: 0.85rem !important;
-  letter-spacing: 0.05em !important;
-  text-transform: uppercase !important;
-  color: #fff !important;
-}
-
-/* ── Stage head (pairing mode) ── */
-.live-stage-head {
-  margin-bottom: 32px;
-}
-.stage-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(255,0,104,0.85);
-  margin-bottom: 18px;
-  padding: 5px 12px;
-  border: 1px solid rgba(255,0,104,0.22);
-  border-radius: 999px;
-  background: rgba(255,0,104,0.06);
-}
-.stage-kicker::before {
-  content: '';
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: #ff0068;
-  box-shadow: 0 0 6px rgba(255,0,104,0.8);
-  animation: blink 1.4s step-end infinite;
-}
-
-/* ── Panel label ── */
-.panel-label {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255,0,104,0.7);
-  margin-bottom: 14px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.panel-label span {
-  font-weight: 700;
-  color: rgba(255,0,104,0.5);
-}
-
-/* ── Key / QR panels ── */
-.live-pairing-grid {
-  display: grid;
-  gap: 24px;
-}
-@media (min-width: 600px) {
-  .live-pairing-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-  }
-}
-
-.live-key-panel,
-.live-qr-panel {
-  background: rgba(30,3,19,0.85);
-  border: 1px solid rgba(255,0,104,0.18);
-  border-radius: 18px;
-  padding: 24px;
-  backdrop-filter: blur(12px);
-  transition: border-color 0.35s ease, box-shadow 0.35s ease;
-}
-.live-key-panel:hover,
-.live-qr-panel:hover {
-  border-color: rgba(255,0,104,0.35);
-  box-shadow: 0 0 40px rgba(255,0,104,0.08);
-}
-
-.live-qr-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.live-qr-panel p {
-  font-size: 0.8rem;
-  color: var(--muted);
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
-
-/* ── Phrase display (access key box) ── */
-.phrase-display {
-  border: 1px solid rgba(255,0,104,0.3);
-  background: rgba(255,0,104,0.05);
-  border-radius: 12px;
-  padding: 20px 16px;
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
-}
-.phrase-display::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255,0,104,0.08) 0%, transparent 70%);
-  pointer-events: none;
-}
-.phrase-display .phrase-words {
-  font-family: var(--mono);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #ff69b4;
-  letter-spacing: 0.06em;
-  text-align: center;
-  cursor: pointer;
-  user-select: all;
-  line-height: 1.4;
-  transition: color 0.2s;
-}
-.phrase-display .phrase-words:hover { color: #ff0068; }
-.phrase-display .phrase-hint {
-  font-size: 0.58rem;
-  color: rgba(255,255,255,0.3);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-family: var(--mono);
-  margin-top: 8px;
-}
-
-/* ── CTA primary button — pill style matching home page ── */
-.cta {
-  border-radius: 999px;
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  transition: all 0.3s ease;
-}
-.cta-primary {
-  background: linear-gradient(135deg, #ff0068 0%, #dc143c 100%);
-  border: 1px solid rgba(255,0,104,0.4);
-  border-radius: 999px;
-  color: #fff;
-  box-shadow: 0 0 24px rgba(255,0,104,0.35), 0 0 60px rgba(255,0,104,0.12);
-  font-family: var(--sans);
-  font-weight: 600;
-  font-size: 0.82rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-.cta-primary::before { display: none; }
-.cta-primary:hover {
-  background: linear-gradient(135deg, #ff1a7a 0%, #e8173f 100%);
-  box-shadow: 0 0 36px rgba(255,0,104,0.55), 0 0 80px rgba(255,0,104,0.2);
-  border-color: rgba(255,0,104,0.7);
-  transform: translateY(-2px);
-  color: #fff;
-}
-.cta-primary:active { transform: translateY(0); }
-
-/* ── Code block (URL display) ── */
-.code-block {
-  background: rgba(16,2,10,0.8);
-  border: 1px solid rgba(255,0,104,0.15);
-  border-radius: 10px;
-  font-size: 0.7rem;
-  color: rgba(255,255,255,0.6);
-  transition: border-color 0.2s;
-}
-.code-block:hover { border-color: rgba(255,0,104,0.4); }
-.code-block .copied { color: #ff69b4; }
-
-/* ── block-sub (sub text) ── */
-.block-sub {
-  color: rgba(255,255,255,0.45);
-  font-size: 0.85rem;
-  line-height: 1.65;
-}
-.block-sub code {
-  background: rgba(255,0,104,0.1);
-  border: 1px solid rgba(255,0,104,0.25);
-  color: #ff69b4;
-  border-radius: 5px;
-}
-
-/* ── Trust row ── */
-.live-trust-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255,0,104,0.1);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
-}
-.trust-dot {
-  display: inline-block;
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: #ff0068;
-  box-shadow: 0 0 6px rgba(255,0,104,0.6);
-  margin-right: 6px;
-  vertical-align: middle;
-  animation: blink 1.4s step-end infinite;
-}
-
-/* ── Drop zone ── */
-.drop-zone {
-  border: 1px dashed rgba(255,0,104,0.28);
-  background: rgba(30,3,19,0.5);
-  border-radius: 14px;
-  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
-}
-.drop-zone:hover, .drop-zone.dragover {
-  border-color: rgba(255,0,104,0.6);
-  background: rgba(255,0,104,0.05);
-  box-shadow: 0 0 30px rgba(255,0,104,0.08);
-}
-.drop-icon { color: rgba(255,0,104,0.5); font-size: 2rem; }
-.drop-label { color: var(--muted); }
-.drop-label strong { color: #fff; }
-.drop-status { color: #ff69b4; }
-
-/* ── File list ── */
-.file-list-container {
-  border: 1px solid rgba(255,0,104,0.15);
-  border-radius: 12px;
-  background: rgba(30,3,19,0.7);
-}
-.file-list-header {
-  background: rgba(16,2,10,0.6);
-  border-bottom: 1px solid rgba(255,0,104,0.1);
-  border-radius: 12px 12px 0 0;
-}
-.file-list-footer {
-  background: rgba(16,2,10,0.6);
-  border-top: 1px solid rgba(255,0,104,0.1);
-  border-radius: 0 0 12px 12px;
-}
-.sort-btn {
-  border-radius: 6px;
-  border: 1px solid rgba(255,0,104,0.15);
-  color: rgba(255,255,255,0.4);
-  transition: all 0.2s;
-}
-.sort-btn:hover {
-  border-color: rgba(255,0,104,0.4);
-  color: #fff;
-  background: rgba(255,0,104,0.08);
-}
-.sort-btn.active {
-  background: rgba(255,0,104,0.12);
-  border-color: rgba(255,0,104,0.4);
-  color: #ff69b4;
-}
-.clear-btn { border-radius: 6px; border: 1px solid rgba(255,0,104,0.15); }
-.clear-btn:hover { border-color: #ff0068; color: #ff0068; background: rgba(255,0,104,0.08); }
-.file-item:hover { background: rgba(255,0,104,0.04); }
-.file-remove:hover { color: #ff69b4; background: rgba(255,0,104,0.1); }
-.file-list::-webkit-scrollbar-thumb { background: rgba(255,0,104,0.3); }
-
-/* ── Progress bar ── */
-.progress-bar {
-  background: rgba(30,3,19,0.8);
-  border: 1px solid rgba(255,0,104,0.2);
-  border-radius: 999px;
-  height: 10px;
-}
-.progress-fill {
-  background: linear-gradient(90deg, #dc143c 0%, #ff0068 50%, #ff69b4 100%);
-  border-radius: 999px;
-  box-shadow: 0 0 12px rgba(255,0,104,0.5);
-}
-
-/* ── Connecting dots ── */
-.dots span {
-  background: #ff0068;
-  box-shadow: 0 0 6px rgba(255,0,104,0.6);
-}
-
-/* ── Checkmark (success) ── */
-.checkmark {
-  color: #ff69b4;
-  text-shadow: 0 0 20px rgba(255,0,104,0.5);
-}
-
-/* ── QR wrap ── */
-.qr-wrap canvas {
-  border: 2px solid rgba(255,0,104,0.25);
-  border-radius: 10px;
-  padding: 12px;
-  background: #f5ece8;
-  box-shadow: 0 0 30px rgba(255,0,104,0.12);
-}
-
-/* ── Tabs ── */
-.tab-btn {
-  border-radius: 6px;
-  padding: 6px 14px;
-  transition: all 0.2s;
-}
-.tab-btn.active {
-  color: #ff69b4 !important;
-  border-bottom: 2px solid #ff0068 !important;
-}
-.tab-btn:hover { color: rgba(255,255,255,0.8) !important; }
-
-/* ── Textarea ── */
-#textinput {
-  background: rgba(30,3,19,0.8) !important;
-  border: 1px solid rgba(255,0,104,0.2) !important;
-  border-radius: 10px !important;
-  color: #fff !important;
-  font-family: var(--mono) !important;
-  transition: border-color 0.2s !important;
-}
-#textinput:focus {
-  border-color: rgba(255,0,104,0.55) !important;
-  box-shadow: 0 0 20px rgba(255,0,104,0.08) !important;
-  outline: none !important;
-}
-
-/* ── Filename box ── */
-.filename {
-  background: rgba(30,3,19,0.8);
-  border: 1px solid rgba(255,0,104,0.18);
-  border-radius: 10px;
-  color: #fff;
-}
-
-/* ── Multi-recipient toggle ── */
-.multi-recipient-toggle {
-  border-top: 1px solid rgba(255,0,104,0.1) !important;
-}
-#multi-recipient-check { accent-color: #ff0068; }
-.network-notice {
-  margin-top: 16px;
-  padding: 14px;
-  border: 1px solid rgba(99,204,232,0.28);
-  border-radius: 10px;
-  background: rgba(99,204,232,0.06);
-  color: var(--fg);
-  font-size: 0.78rem;
-  line-height: 1.55;
-}
-.network-notice strong { display: block; margin-bottom: 4px; }
-.network-notice p { margin: 0; color: var(--muted); }
-.network-notice a {
-  display: inline-flex;
-  margin-top: 10px;
-  color: #8bdef2;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  text-decoration: underline;
-}
-.recipient-status {
-  margin-top: 12px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-}
-
-/* ── Footer ── */
-.live-footer {
-  background: rgba(16,2,10,0.95);
-  border-top: 1px solid rgba(255,0,104,0.12);
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.3);
-  padding: 16px 32px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--display);
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #fff;
-  letter-spacing: -0.02em;
-  text-transform: none;
-}
-.footer-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  background: rgba(255,0,104,0.1);
-  border: 1px solid rgba(255,0,104,0.3);
-  font-size: 0.75rem;
-  color: #ff0068;
-}
-.footer-status {
-  display: flex;
-  gap: 16px;
-  color: rgba(255,255,255,0.3);
-}
-.footer-status i {
-  display: inline-block;
-  width: 5px; height: 5px;
-  border-radius: 50%;
-  background: #ff0068;
-  box-shadow: 0 0 6px rgba(255,0,104,0.6);
-  vertical-align: middle;
-  margin-right: 6px;
-  animation: blink 1.4s step-end infinite;
-}
-.footer-home {
-  color: rgba(255,0,104,0.7);
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: color 0.2s;
-}
-.footer-home:hover { color: #ff69b4; }
-
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: rgba(255,0,104,0.35); border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(255,0,104,0.6); }
-
-/* ── Selection ── */
-::selection { background: rgba(255,0,104,0.3); color: #fff; }
-
-/* ── Transport label ── */
-.transport { color: #ff69b4; letter-spacing: 0.12em; }
-
-/* ══════════════════════════════════════════════════════
-   RESPONSIVE BREAKPOINTS
-══════════════════════════════════════════════════════ */
-
-/* ── Base mobile-first grid layout ── */
-.live-pairing-grid {
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-/* ── Small phones (≤ 400px) ── */
-@media (max-width: 400px) {
-  .top-strip {
-    padding: 0 14px;
-    min-height: 44px;
-    gap: 10px;
-    font-size: 0.55rem;
-  }
-  /* Hide HOME link on very small screens */
-  .top-strip a.port-btn[href="/"] { display: none; }
-
-  .grid.single {
-    padding: 0 14px;
-  }
-
-  .block {
-    padding: 36px 0 30px;
-  }
-
-  .block h1 {
-    font-size: 1.85rem !important;
-    letter-spacing: -0.03em !important;
-  }
-
-  .live-stage-head p {
-    font-size: 0.82rem;
-  }
-
-  .stage-kicker {
-    font-size: 0.56rem;
-    padding: 4px 10px;
-  }
-
-  .live-key-panel,
-  .live-qr-panel {
-    padding: 18px 16px;
-    border-radius: 14px;
-  }
-
-  .phrase-display .phrase-words {
-    font-size: 0.88rem;
-    letter-spacing: 0.04em;
-  }
-
-  .phrase-display {
-    padding: 16px 12px;
-  }
-
-  button.cta.cta-primary, a.cta.cta-primary, .cta-primary {
-    padding: 12px 20px !important;
-    font-size: 0.75rem !important;
-  }
-
-  .code-block {
-    font-size: 0.62rem;
-    padding: 10px 12px;
-  }
-
-  .block-sub {
-    font-size: 0.78rem;
-  }
-
-  .drop-zone {
-    padding: 36px 16px;
-    min-height: 150px;
-  }
-
-  .live-footer {
-    padding: 14px 16px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .footer-status { display: none; }
-}
-
-/* ── Mobile (401–639px) ── */
-@media (min-width: 401px) and (max-width: 639px) {
-  .top-strip {
-    padding: 0 18px;
-    gap: 14px;
-  }
-
-  .grid.single {
-    padding: 0 18px;
-  }
-
-  .block {
-    padding: 44px 0 36px;
-  }
-
-  .block h1 {
-    font-size: 2.1rem !important;
-  }
-
-  .live-key-panel,
-  .live-qr-panel {
-    padding: 20px 18px;
-    border-radius: 16px;
-  }
-
-  .phrase-display .phrase-words {
-    font-size: 0.95rem;
-  }
-
-  button.cta.cta-primary, a.cta.cta-primary, .cta-primary {
-    padding: 13px 22px !important;
-    font-size: 0.8rem !important;
-  }
-
-  .live-footer {
-    padding: 14px 18px;
-  }
-}
-
-/* ── Tablet (640–899px) — side-by-side panels ── */
-@media (min-width: 640px) {
-  .live-pairing-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: start;
-  }
-
-  .grid.single {
-    max-width: 680px;
-    padding: 0 28px;
-  }
-
-  .block h1 {
-    font-size: 2.4rem !important;
-  }
-
-  .block {
-    padding: 52px 0 44px;
-  }
-
-  .live-key-panel,
-  .live-qr-panel {
-    padding: 24px 22px;
-  }
-
-  /* QR panel: center everything */
-  .live-qr-panel {
-    align-self: stretch;
-    justify-content: center;
-  }
-}
-
-/* ── Tablet landscape / small desktop (900–1023px) ── */
-@media (min-width: 900px) {
-  .grid.single {
-    max-width: 720px;
-  }
-
-  .block h1 {
-    font-size: 2.6rem !important;
-  }
-
-  .live-pairing-grid {
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 24px;
-  }
-}
-
-/* ── Desktop (1024px+) ── */
-@media (min-width: 1024px) {
-  .grid.single {
-    max-width: 760px;
-    padding: 0 32px;
-  }
-
-  .block {
-    padding: 60px 0 52px;
-  }
-
-  .block h1 {
-    font-size: 2.8rem !important;
-  }
-
-  .live-key-panel,
-  .live-qr-panel {
-    padding: 28px 24px;
-    border-radius: 20px;
-  }
-
-  .phrase-display .phrase-words {
-    font-size: 1.15rem;
-  }
-
-  .drop-zone {
-    padding: 64px 32px;
-    min-height: 220px;
-  }
-}
-
-/* ── Large desktop (1280px+) ── */
-@media (min-width: 1280px) {
-  .grid.single {
-    max-width: 800px;
-  }
-
-  .block h1 {
-    font-size: 3rem !important;
-  }
-}
-
-/* ── Navbar responsive: hide secondary items on narrow screens ── */
-@media (max-width: 480px) {
-  #theme-toggle { display: none !important; }
-  .strip-cell.status {
-    font-size: 0.5rem;
-    letter-spacing: 0.12em;
-  }
-  .strip-cell.status .dot { width: 5px; height: 5px; }
-}
-
-/* ── Footer responsive ── */
-@media (max-width: 600px) {
-  .live-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 16px 20px;
-  }
-  .footer-home {
-    align-self: flex-end;
-    margin-top: -8px;
-  }
-}
-
-/* ── Tabs: stack vertically on small screens ── */
-@media (max-width: 420px) {
-  .tabs-header {
-    gap: 8px !important;
-    padding-bottom: 8px !important;
-  }
-  #tab-files-btn, #tab-clip-btn {
-    font-size: 0.7rem !important;
-    padding: 4px 6px !important;
-  }
-}
-
-/* ── Progress bar: bigger on touch devices ── */
-@media (max-width: 640px) {
-  .progress-bar { height: 8px; }
-  .file-list { max-height: 220px; }
-  .batch-actions .cta { min-width: 100%; justify-content: center; }
-}
-
-/* ── Drop zone: compact on mobile ── */
-@media (max-width: 640px) {
-  .drop-zone {
-    padding: 40px 20px;
-    min-height: 160px;
-    gap: 10px;
-  }
-  .drop-icon { font-size: 1.5rem; }
-  .drop-hint { font-size: 0.54rem; }
-}
-
-/* ── Fluid heading: use clamp for smooth scaling ── */
-.block h1 {
-  font-size: clamp(1.8rem, 6vw, 3rem) !important;
-}
-.block h2 {
-  font-size: clamp(1.4rem, 4.5vw, 2rem) !important;
-}
-
-/* ── Smooth touch interactions ── */
-@media (hover: none) {
-  .live-key-panel:hover,
-  .live-qr-panel:hover {
-    border-color: rgba(255,0,104,0.18);
-    box-shadow: none;
-  }
-  .cta-primary:hover {
-    transform: none;
-  }
-  .drop-zone:hover {
-    border-color: rgba(255,0,104,0.28);
-    background: rgba(30,3,19,0.5);
-    box-shadow: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .top-strip,
-  .live-key-panel,
-  .live-qr-panel {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  .live-transfer-page::before {
-    animation: none;
-    opacity: 0.2;
-  }
-
-  button,
-  .cta {
-    touch-action: manipulation;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ── Prevent horizontal overflow ── */
-html, body {
-  overflow-x: hidden;
-  max-width: 100vw;
-}
-.code-block code,
-#share-url {
-  word-break: break-all;
-  overflow-wrap: anywhere;
-}
-
-/* ── Unified Transfera Design System Overrides ── */
-:root {
-  --bg:             #09090B;
-  --bg-2:           #111114;
-  --surface:        #111114;
-  --surface-2:      #17171B;
-  --fg:             #F4F4F5;
-  --muted:          #A1A1AA;
-  --dim:            #94949E;
-  --border:         #27272A;
-  --border-strong:  #3F3F46;
-  --accent:         #D9005A;
-  --accent-strong:  #F00064;
-  --accent-soft:    rgba(240, 0, 100, 0.10);
-  --accent-line:    rgba(240, 0, 100, 0.35);
-  --sans:           "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --display:        "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --mono:           "IBM Plex Mono", ui-monospace, monospace;
-}
-
-body {
-  background: #09090B !important;
-  color: #F4F4F5 !important;
-  font-family: var(--sans) !important;
-}
-
-body::before {
-  background: radial-gradient(ellipse 65% 45% at 50% 0%, rgba(240, 0, 100, 0.06) 0%, transparent 75%) !important;
-}
-
-.top-strip {
-  background: rgba(9, 9, 11, 0.86) !important;
-  border-bottom: 1px solid #27272A !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
-  min-height: 56px !important;
-  padding: 0 clamp(16px, 4vw, 40px) !important;
-}
-
-.strip-cell.brand,
-.strip-cell.brand a {
-  font-family: var(--sans) !important;
-  font-style: normal !important;
-  font-weight: 600 !important;
-  font-size: 15px !important;
-  letter-spacing: -0.01em !important;
-  color: #F4F4F5 !important;
-}
-
-.strip-cell.brand em { font-style: normal !important; }
-
-.brand-seal-live {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid #27272A;
-  background: #111114;
-  flex-shrink: 0;
-}
-
-.strip-cell.status.live { color: #10B981 !important; }
-.strip-cell.status.live .dot { background: #10B981 !important; box-shadow: none !important; }
-
-.block { border-bottom-color: #27272A !important; }
-.block h1, .block h2 {
-  font-family: var(--sans) !important;
-  font-weight: 600 !important;
-  letter-spacing: -0.025em !important;
-  color: #F4F4F5 !important;
-}
-
-.stage-kicker {
-  border: 1px solid #27272A !important;
-  background: #111114 !important;
-  color: #A1A1AA !important;
-  letter-spacing: 0.04em !important;
-  text-transform: none !important;
-  font-size: 0.75rem !important;
-}
-.stage-kicker::before {
-  background: #F00064 !important;
-  box-shadow: none !important;
-  animation: none !important;
-}
-
-.live-steps-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 16px;
-  padding: 6px 12px;
-  border: 1px solid #27272A;
-  border-radius: 8px;
-  background: #111114;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: #94949E;
-}
-.live-steps-bar .step-active { color: #F4F4F5; font-weight: 600; }
-.live-steps-bar .step-sep { color: #52525B; }
-
-.live-key-panel, .live-qr-panel {
-  background: #111114 !important;
-  border: 1px solid #27272A !important;
-  border-radius: 12px !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-.live-key-panel:hover, .live-qr-panel:hover {
-  border-color: #3F3F46 !important;
-  box-shadow: none !important;
-}
-
-.panel-label {
-  color: #A1A1AA !important;
-  letter-spacing: 0.04em !important;
-  font-size: 0.75rem !important;
-}
-.panel-label span { color: #F00064 !important; }
-
-.phrase-display {
-  background: #09090B !important;
-  border: 1px solid #27272A !important;
-  border-radius: 8px !important;
-}
-.phrase-display::before { display: none !important; }
-.phrase-display .phrase-words { color: #F4F4F5 !important; }
-.phrase-hint { color: #94949E !important; }
-
-button.cta.cta-primary, a.cta.cta-primary, .cta-primary {
-  background: #D9005A !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 8px !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4) !important;
-  font-family: var(--sans) !important;
-  font-weight: 600 !important;
-  font-size: 0.875rem !important;
-  letter-spacing: -0.01em !important;
-  text-transform: none !important;
-  color: #FFFFFF !important;
-  min-height: 42px !important;
-}
-button.cta.cta-primary:hover, a.cta.cta-primary:hover, .cta-primary:hover {
-  background: #F00064 !important;
-}
-
-.code-block {
-  background: #09090B !important;
-  border: 1px solid #27272A !important;
-  border-radius: 8px !important;
-}
-
-.network-notice {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 1px solid #27272A;
-  border-radius: 8px;
-  background: #17171B;
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: #A1A1AA;
-}
-.network-notice strong {
-  display: block;
-  color: #F4F4F5;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.network-notice p { margin: 0 0 8px 0; color: #A1A1AA; }
-.network-notice a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #FF4D94 !important;
-  font-weight: 500;
-  text-decoration: none;
-}
-.network-notice a:hover { text-decoration: underline; }
-
-#multi-recipient-check {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  border: 1px solid #3F3F46;
-  border-radius: 4px;
-  background: #09090B;
-  display: inline-grid;
-  place-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-#multi-recipient-check::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  transform: scale(0);
-  transition: transform 120ms ease-in-out;
-  box-shadow: inset 1em 1em #FFFFFF;
-  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-#multi-recipient-check:checked { background: #D9005A; border-color: #D9005A; }
-#multi-recipient-check:checked::before { transform: scale(1); }
-
-.drop-zone {
-  background: #111114 !important;
-  border: 1px dashed #3F3F46 !important;
-  border-radius: 12px !important;
-}
-.drop-zone:hover, .drop-zone.dragover {
-  border-color: #F00064 !important;
-  background: #17171B !important;
-}
-
-.progress-bar { background: #27272A !important; }
-.progress-fill { background: #F00064 !important; }
-
-.recv-status-tag {
-  border-color: #27272A !important;
-  color: #94949E !important;
-  background: #111114 !important;
-}
-.recv-status-tag.active {
-  border-color: rgba(240, 0, 100, 0.35) !important;
-  color: #FF4D94 !important;
-  background: rgba(240, 0, 100, 0.10) !important;
-}
-.recv-status-tag.success {
-  border-color: rgba(16, 185, 129, 0.35) !important;
-  color: #10B981 !important;
-  background: rgba(16, 185, 129, 0.10) !important;
-}
-
-.filename {
-  background: #111114 !important;
-  border: 1px solid #27272A !important;
-  border-left: 2px solid #F00064 !important;
-  border-radius: 0 8px 8px 0 !important;
-  color: #F4F4F5 !important;
-}
-.size-info { color: #94949E !important; }
-.transport { color: #FF4D94 !important; }
-
-.live-footer {
-  background: #09090B !important;
-  border-top: 1px solid #27272A !important;
-}
-.live-footer .footer-status i { background: #10B981 !important; }
-
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Send Live · Transfera</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20260510a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/live.css">
 </head>
-<body class="live-transfer-page">
+<body>
 
-<header class="top-strip">
-  <div class="strip-cell brand" style="display:flex;align-items:center;gap:10px;">
-    <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
-      <span class="brand-seal-live">
-        <img src="/static/logo.png" alt="" aria-hidden="true" style="width:20px;height:20px;object-fit:contain;" />
-      </span>
-      <span>Transfera</span>
-    </a>
-  </div>
-  <div class="strip-cell spacer"></div>
-  <div class="strip-cell status" id="ws-status"><span class="dot"></span>CONNECTING</div>
-  <button type="button" id="theme-toggle" class="strip-cell port-btn" style="display:none;" aria-hidden="true">
-    THEME <span id="theme-icon">●</span>
-  </button>
-  <a href="/" class="strip-cell port-btn">HOME <span class="arrow">↗</span></a>
-</header>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-group">
+        <a href="/" class="brand-link" aria-label="Transfera home">
+          <span class="brand-icon">
+            <img src="/static/logo.png" alt="" width="18" height="18" aria-hidden="true">
+          </span>
+          <span>Transfera</span>
+        </a>
+        <span class="role-chip">Live Send</span>
+      </div>
 
-<main class="grid single">
-
-  <section id="waiting" class="block">
-    <div class="live-stage-head">
-      <span class="stage-kicker">Origin node · Pairing mode</span>
-      <h1>Open a secure passage.</h1>
-      <p>Share one access key. Your files stay on your device until the destination joins.</p>
-      <div class="live-steps-bar" aria-label="Transfer steps">
-        <span class="step-active">1. Pair device</span>
-        <span class="step-sep" aria-hidden="true">→</span>
-        <span>2. Select &amp; send files</span>
+      <div class="top-actions">
+        <div class="gateway-status" id="ws-status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>Connecting
+        </div>
+        <button type="button" id="theme-toggle" class="hidden" aria-hidden="true">
+          <span id="theme-icon"></span>
+        </button>
+        <a href="/#receive" class="nav-pill hide-xs">Receive <span aria-hidden="true">↗</span></a>
+        <a href="/" class="nav-pill">Home <span aria-hidden="true">↗</span></a>
       </div>
     </div>
+  </header>
 
-    <div class="live-pairing-grid">
-      <div class="live-key-panel">
-        <div class="panel-label"><span>01</span> Access key</div>
-        <div class="phrase-display">
-          <div class="phrase-words" id="phrase-display" onclick="copyPhrase()">-</div>
-          <div class="phrase-hint">tap or press button to copy</div>
-        </div>
-        <button type="button" class="cta cta-primary" id="copy-phrase-btn" onclick="copyPhrase()" style="width:100%;justify-content:center;margin-top:16px;">Copy Access Key</button>
-        <p class="block-sub">Enter this key on <code id="phrase-domain">transfera.onrender.com</code> or use the Transfera CLI.</p>
-        <div class="code-block" onclick="copyURL()">
-          <code id="share-url">-</code>
-          <span class="copied" id="copy-badge">copied</span>
-        </div>
+  <main class="stage-main">
+    <div class="transfer-card is-wide" id="transfer-card" data-state="waiting">
 
-        <div id="network-notice" class="network-notice hidden" role="status">
-          <strong>Sharing with another computer?</strong>
-          <p>This local session works only on this computer. Start the transfer from an HTTPS address both computers can reach, then share its QR code or Access Key.</p>
-          <a href="https://transfera.onrender.com/live">Open the secure online gateway</a>
+      <!-- Stage Stepper -->
+      <div class="card-stepper" aria-label="Transfer stages">
+        <div class="step-pill is-active" data-step="waiting">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Pair</span>
         </div>
-        
-        <!-- Multi-recipient toggle -->
-        <div class="multi-recipient-toggle" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--mono);font-size:0.7rem;color:var(--fg);">
-            <input type="checkbox" id="multi-recipient-check" style="accent-color:var(--accent);">
-            <span>Share with multiple computers</span>
-          </label>
-          <p class="block-sub" style="margin-top:8px;margin-bottom:0;font-size:0.75rem;">Connect up to 10 receivers before choosing files. Each encrypted copy is delivered through the gateway.</p>
-          <div id="recipient-status" class="recipient-status" role="status" aria-live="polite">Waiting for a receiver</div>
+        <div class="step-pill" data-step="select">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Select</span>
         </div>
-        
-        <div class="live-trust-row">
-          <span><i class="trust-dot"></i> End-to-end encrypted</span>
-          <span>Expires with this session</span>
+        <div class="step-pill" data-step="sending">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Send</span>
+        </div>
+        <div class="step-pill" data-step="complete">
+          <span class="step-dot" aria-hidden="true"></span>
+          <span>Complete</span>
         </div>
       </div>
 
-      <div class="live-qr-panel">
-        <div class="panel-label"><span>02</span> Scan to join</div>
-        <div class="qr-wrap" id="qr"></div>
-        <p>Point the destination camera at the code. Pairing begins automatically.</p>
-        <div class="dots" aria-label="Waiting for destination"><span></span><span></span><span></span></div>
-      </div>
-    </div>
-  </section>
+      <div class="card-body">
 
-  <section id="select" class="block hidden">
-    <div class="tabs-header" style="display:flex;gap:16px;border-bottom:1px solid var(--border);margin-bottom:24px;padding-bottom:12px;">
-      <button type="button" id="tab-files-btn" class="tab-btn active" style="background:none;border:none;color:var(--fg);font-family:var(--mono);font-size:0.8rem;text-transform:uppercase;cursor:pointer;border-bottom:2px solid var(--accent);padding:4px 8px;font-weight:600;letter-spacing:0.05em;">Files</button>
-      <button type="button" id="tab-clip-btn" class="tab-btn" style="background:none;border:none;color:var(--muted);font-family:var(--mono);font-size:0.8rem;text-transform:uppercase;cursor:pointer;padding:4px 8px;letter-spacing:0.05em;">Text Clipboard</button>
-    </div>
-
-    <div id="tab-files-content">
-      <h2>Drop file(s)</h2>
-      <p class="block-sub">It encrypts in your browser, negotiates a direct connection, and streams to the Destination Node. Falls back through the Secure Gateway if a direct link fails. Multiple files send in one connection.</p>
-      <div class="drop-zone" id="dropzone">
-        <div class="drop-icon">+</div>
-        <div class="drop-label">
-          <span class="select-trigger" id="select-files-trigger" style="text-decoration:underline; cursor:pointer;">select files</span>,
-          <span class="select-trigger" id="select-folder-trigger" style="text-decoration:underline; cursor:pointer; margin-left: 4px; margin-right: 4px;">select folder</span>,
-          or <strong>drop files/folders</strong>
-        </div>
-        <div class="drop-hint">any type · any size</div>
-        <div class="drop-status" id="drop-status"></div>
-      </div>
-      <input type="file" id="fileinput" multiple style="display:none;">
-      <input type="file" id="folderinput" webkitdirectory directory multiple style="display:none;">
-      
-      <!-- File list with organization -->
-      <div id="file-list-container" class="file-list-container hidden">
-        <div class="file-list-header">
-          <span class="file-count" id="file-count">0 files</span>
-          <div class="file-list-controls">
-            <button type="button" class="sort-btn" id="sort-name-btn" title="Sort by name">Name</button>
-            <button type="button" class="sort-btn" id="sort-size-btn" title="Sort by size">Size</button>
-            <button type="button" class="sort-btn" id="sort-type-btn" title="Sort by type">Type</button>
-            <button type="button" class="clear-btn" id="clear-files-btn" title="Clear all">✕</button>
+        <!-- 1. Waiting / Pairing -->
+        <section id="waiting" class="block">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <progress aria-label="Waiting for receiving device" class="loading-spinner"></progress>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">Origin Node · Pairing Mode</div>
+              <h1>Open a secure passage</h1>
+            </div>
           </div>
-        </div>
-        <div class="file-list" id="file-list"></div>
-        <div class="file-list-footer">
-          <div class="total-size" id="total-size">Total: 0 B</div>
-          <button type="button" class="cta cta-primary" id="send-selected-btn">Send Selected</button>
-        </div>
+          <p class="block-sub">Share the Access Key or QR code below. Your files never touch disk and stay on this device until the receiver joins.</p>
+
+          <div class="pairing-grid">
+            <div class="pairing-pane">
+              <div class="pane-kicker"><span>01</span> Access Key</div>
+
+              <div class="phrase-box" onclick="copyPhrase()" role="button" tabindex="0" aria-label="Tap to copy Access Key" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();copyPhrase();}">
+                <div class="phrase-words" id="phrase-display">-</div>
+                <div class="phrase-hint">Click to copy session key</div>
+              </div>
+
+              <div class="action-row" style="margin-top:12px;">
+                <button type="button" class="btn-primary btn-full" id="copy-phrase-btn" onclick="copyPhrase()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copy-phrase-label">Copy Access Key</span>
+                </button>
+              </div>
+
+              <p class="block-sub" style="margin-top:14px;font-size:0.8125rem;">
+                Enter on <code id="phrase-domain">transfera.onrender.com</code> or share link:
+              </p>
+
+              <div class="share-url-row" onclick="copyURL()" role="button" tabindex="0" aria-label="Copy direct session link" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();copyURL();}">
+                <code id="share-url">-</code>
+                <span class="copied-badge" id="copy-badge">Copied</span>
+              </div>
+
+              <div id="network-notice" class="network-notice hidden" role="status">
+                <strong>Sharing with another device?</strong>
+                Localhost links only work on this machine. Open the public HTTPS gateway to pair with external devices.
+                <div><a href="https://transfera.onrender.com/live">Open public HTTPS gateway ↗</a></div>
+              </div>
+
+              <div class="multi-toggle-card">
+                <label class="checkbox-row" for="multi-recipient-check">
+                  <input type="checkbox" id="multi-recipient-check">
+                  <span>Share with multiple receivers (up to 10)</span>
+                </label>
+                <p class="block-sub" style="margin-top:4px;font-size:0.78rem;">Delivers encrypted copies via the gateway instead of single peer-to-peer WebRTC.</p>
+                <div id="recipient-status" class="recipient-status" role="status" aria-live="polite">Waiting for a receiver</div>
+              </div>
+            </div>
+
+            <div class="pairing-pane qr-pane">
+              <div class="pane-kicker"><span>02</span> Scan to join</div>
+              <div class="qr-frame" id="qr"></div>
+              <p class="qr-caption">Point the destination camera at the QR code to pair automatically.</p>
+              <div class="qr-wait-row">
+                <progress aria-label="Listening for peer" class="loading-spinner"></progress>
+                <span>Listening for receiver</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Select Files or Clipboard -->
+        <section id="select" class="block hidden">
+          <div class="mode-tabs" role="tablist" aria-label="Transfer payload mode">
+            <button type="button" id="tab-files-btn" class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="tab-files-content">Files &amp; Folders</button>
+            <button type="button" id="tab-clip-btn" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-clip-content">Text Clipboard</button>
+          </div>
+
+          <div id="tab-files-content" role="tabpanel" aria-labelledby="tab-files-btn">
+            <div class="state-head">
+              <div class="state-icon-box is-success">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <div class="state-title-wrap">
+                <div class="state-eyebrow is-success">Device Paired</div>
+                <h2>Select files to stream</h2>
+              </div>
+            </div>
+            <p class="block-sub">Encrypted in-browser and streamed peer-to-peer over WebRTC, with automatic encrypted relay fallback.</p>
+
+            <div class="drop-zone" id="dropzone">
+              <div class="drop-icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 13v8"></path>
+                  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+                  <path d="m8 17 4-4 4 4"></path>
+                </svg>
+              </div>
+              <div class="drop-label">
+                <button type="button" class="inline-trigger" id="select-files-trigger">Choose files</button>,
+                <button type="button" class="inline-trigger" id="select-folder-trigger">choose folder</button>,
+                or drop anywhere here
+              </div>
+              <div class="drop-hint">Any file type · Folders auto-packaged cleanly</div>
+              <div class="drop-status" id="drop-status" role="status" aria-live="polite"></div>
+            </div>
+
+            <input type="file" id="fileinput" multiple class="visually-hidden">
+            <input type="file" id="folderinput" webkitdirectory directory multiple class="visually-hidden">
+
+            <div id="file-list-container" class="file-list-container hidden">
+              <div class="file-list-header">
+                <span class="file-count" id="file-count">0 files</span>
+                <div class="file-list-controls">
+                  <button type="button" class="sort-btn is-active" id="sort-name-btn" title="Sort by name">Name</button>
+                  <button type="button" class="sort-btn" id="sort-size-btn" title="Sort by size">Size</button>
+                  <button type="button" class="sort-btn" id="sort-type-btn" title="Sort by type">Type</button>
+                  <button type="button" class="clear-btn" id="clear-files-btn" title="Clear all" aria-label="Clear selected files">Clear</button>
+                </div>
+              </div>
+              <div class="file-list" id="file-list"></div>
+              <div class="file-list-footer">
+                <div class="total-size" id="total-size">Total: 0 B</div>
+                <button type="button" class="btn-primary" id="send-selected-btn">
+                  <span>Send batch</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-clip-content" class="hidden" role="tabpanel" aria-labelledby="tab-clip-btn">
+            <div class="state-head">
+              <div class="state-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+              </div>
+              <div class="state-title-wrap">
+                <div class="state-eyebrow">Direct Clipboard</div>
+                <h2>Share encrypted text</h2>
+              </div>
+            </div>
+            <p class="block-sub">Encrypt text snippets or links locally and deliver them directly to a copyable card on the receiver.</p>
+
+            <div style="margin-top:18px;">
+              <label for="textinput" class="field-label">Text, link, or secret note</label>
+              <textarea id="textinput" class="clip-textarea" placeholder="Paste text, URLs, API keys, or notes to encrypt and send..."></textarea>
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn-primary btn-full" id="send-text-btn">Encrypt &amp; send text</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3a. Negotiating Peer -->
+        <section id="negotiating" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <progress aria-label="Negotiating peer connection" class="loading-spinner"></progress>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">ICE / SDP Handshake</div>
+              <h2>Connecting to receiver</h2>
+            </div>
+          </div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="neg-name">-</div>
+            </div>
+            <div class="size-info">Preparing</div>
+          </div>
+
+          <p class="block-sub">Attempting direct peer-to-peer WebRTC. Automatically falls back to streaming via the encrypted gateway after 5 seconds if direct NAT traversal fails.</p>
+        </section>
+
+        <!-- 3b. Active Sending -->
+        <section id="sending" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow">Streaming Ciphertext</div>
+              <h2>Sending</h2>
+            </div>
+          </div>
+
+          <div class="transport-badge" id="transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="filename">-</div>
+            </div>
+            <div class="size-info" id="send-size"></div>
+          </div>
+
+          <div class="progress-wrap">
+            <progress id="progress" class="transfer-progress" max="100" value="0" aria-label="Upload progress"></progress>
+            <div class="progress-stats">
+              <span class="progress-text" id="ptext">0%</span>
+              <span class="speed-info" id="speed"></span>
+            </div>
+          </div>
+
+          <div class="speed-chart-panel">
+            <div class="speed-chart-label">Live throughput</div>
+            <canvas id="speed-chart" width="480" height="112"></canvas>
+          </div>
+        </section>
+
+        <!-- 4a. Batch Sent -->
+        <section id="batch-done" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Delivered</div>
+              <h2>Batch sent</h2>
+            </div>
+          </div>
+
+          <div class="transport-badge" id="batch-done-transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge is-success" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="batch-done-name">-</div>
+            </div>
+            <div class="size-info" id="batch-done-size"></div>
+          </div>
+
+          <p class="block-sub">The session stays active so you can send additional files or text without re-pairing.</p>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="send-more-btn">Send more files</button>
+            <a href="/" class="btn-secondary">Done</a>
+          </div>
+        </section>
+
+        <!-- 4b. Session Complete -->
+        <section id="complete" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Complete</div>
+              <h2>Transfer complete</h2>
+            </div>
+          </div>
+
+          <div class="transport-badge" id="done-transport"></div>
+
+          <div class="file-card">
+            <div class="file-card-left">
+              <div class="file-badge is-success" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                  <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+              </div>
+              <div class="filename" id="done-name">-</div>
+            </div>
+            <div class="size-info" id="done-size"></div>
+          </div>
+
+          <p class="block-sub">You can safely close this tab or start a fresh session.</p>
+          <div class="action-row">
+            <button type="button" class="btn-primary" onclick="location.reload()">New session</button>
+            <a href="/" class="btn-secondary">Back to Home</a>
+          </div>
+        </section>
+
+        <!-- 5. Error -->
+        <section id="error" class="block hidden" role="alert">
+          <div class="state-head">
+            <div class="state-icon-box is-error">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-error">Session Interrupted</div>
+              <h2>Transfer failed</h2>
+            </div>
+          </div>
+
+          <div class="error-box" id="errmsg">-</div>
+          <p class="block-sub">Check your connection and reload to open a new paired session.</p>
+          <div class="action-row">
+            <button type="button" class="btn-primary" onclick="location.reload()">Reload</button>
+            <a href="/" class="btn-secondary">Back to Home</a>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="card-footer">
+        <span class="card-footer-lock">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>AES-256-GCM · NaCl secretbox</span>
+        </span>
+        <span class="font-mono">Zero server disk storage</span>
       </div>
     </div>
+  </main>
 
-    <div id="tab-clip-content" class="hidden" style="display:none;">
-      <h2>Share Clipboard</h2>
-      <p class="block-sub">Encrypt text snippets, clipboard notes, or links end-to-end and deliver them directly to a copyable card on the receiver.</p>
-      <div style="margin:20px 0;">
-        <textarea id="textinput" placeholder="Type or paste text, links, or notes to share..." style="width:100%;height:140px;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:6px;color:var(--fg);padding:12px;font-family:var(--mono);font-size:0.85rem;resize:vertical;outline:none;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"></textarea>
+  <footer class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <span>End-to-end encrypted · Keys never leave your browser</span>
+      <div class="bottom-links">
+        <a href="/#receive">Receive</a>
+        <a href="/">Home</a>
       </div>
-      <button type="button" class="cta cta-primary" id="send-text-btn" style="width:100%;justify-content:center;">Send Text / Links</button>
     </div>
-  </section>
-
-  <section id="negotiating" class="block hidden">
-    <h2>Connecting peer</h2>
-    <div class="filename" id="neg-name">-</div>
-    <p class="block-sub">Trying a direct WebRTC link. Falls back to streaming through the Secure Gateway after 5 seconds if NAT punching fails.</p>
-    <div class="dots"><span></span><span></span><span></span></div>
-  </section>
-
-  <section id="sending" class="block hidden">
-    <h2>Sending</h2>
-    <div class="transport" id="transport"></div>
-    <div class="filename" id="filename">-</div>
-    <div class="size-info" id="send-size"></div>
-    <div class="progress-wrap">
-      <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
-      <div class="progress-text" id="ptext">0%</div>
-    </div>
-    <div class="speed-info" id="speed"></div>
-    <div class="speed-chart-container" style="margin-top:24px; position:relative;">
-      <canvas id="speed-chart" width="480" height="120" style="width:100%; height:120px; display:block; border-radius:8px; border:1px solid rgba(255,0,104,0.15); background:rgba(30,3,19,0.8);"></canvas>
-    </div>
-  </section>
-
-  <section id="batch-done" class="block hidden">
-    <div class="checkmark">✓</div>
-    <h2 style="color:var(--accent)">Batch sent</h2>
-    <div class="transport" id="batch-done-transport"></div>
-    <div class="filename" id="batch-done-name">-</div>
-    <div class="size-info" id="batch-done-size"></div>
-    <p class="block-sub">Same secure link - send another batch whenever you’re ready.</p>
-    <div class="batch-actions">
-      <button type="button" class="cta cta-primary" id="send-more-btn">Send more files</button>
-    </div>
-  </section>
-
-  <section id="complete" class="block hidden">
-    <div class="checkmark">✓</div>
-    <h2 style="color:var(--accent)">Transfer complete</h2>
-    <div class="transport" id="done-transport"></div>
-    <div class="filename" id="done-name">-</div>
-    <div class="size-info" id="done-size"></div>
-    <p class="block-sub">You can leave this page or reload to start over.</p>
-  </section>
-
-  <section id="error" class="block hidden">
-    <h2 style="color:var(--accent)">Error</h2>
-    <div class="filename" id="errmsg">-</div>
-    <p class="block-sub">Reload to start over.</p>
-  </section>
-
-</main>
-
-<footer class="bottom-strip live-footer">
-  <div class="footer-brand">
-    <span class="brand-seal-live" style="width:26px;height:26px;border-radius:6px;">
-      <img src="/static/logo.png" alt="" aria-hidden="true" style="width:16px;height:16px;object-fit:contain;" />
-    </span>
-    <span>Transfera</span>
-  </div>
-  <div class="footer-status">
-    <span><i></i> End-to-end encrypted</span>
-    <span>Zero plaintext storage</span>
-  </div>
-  <a class="footer-home" href="/">Home <span aria-hidden="true">↗</span></a>
-</footer>
+  </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/static/nacl-fast.min.js"></script>
@@ -1360,16 +425,15 @@ button.cta.cta-primary:hover, a.cta.cta-primary:hover, .cta-primary:hover {
 <script>
 if(!window.isSecureContext){
   const w=document.createElement('div');
-  w.style.cssText='background:#FF4F00;color:#1B1714;padding:14px;font:14px/1.4 monospace;text-align:center';
-  w.textContent='This page needs HTTPS (or localhost) to encrypt files. Put the Secure Gateway behind a reverse proxy with TLS, or access it locally.';
+  w.style.cssText='background:#D9005A;color:#FFFFFF;padding:12px 16px;font:500 13px/1.4 monospace;text-align:center';
+  w.textContent='HTTPS (or localhost) is required to encrypt files in the browser.';
   document.body.prepend(w);
 }
 const isLoopbackHost=['localhost','127.0.0.1','::1'].includes(location.hostname);
 if(isLoopbackHost){
-  $('network-notice').classList.remove('hidden');
+  document.getElementById('network-notice').classList.remove('hidden');
 }
-// 64 KB is safely under the WebRTC DataChannel message size limit across all browsers
-// (Chrome: 256KB, Firefox: 64KB, Safari: 64KB). Using 64KB ensures cross-browser compatibility.
+
 const CHUNK=64*1024;
 const NEGOTIATE_TIMEOUT_MS=5000;
 let peerSupportsAesGcm=false;
@@ -1377,7 +441,13 @@ let aesGcmKey=null;
 
 function $(id){return document.getElementById(id)}
 
-// ── Speed Chart Visualizer Class ──
+function setProgress(pct){
+  const bar=$('progress');
+  if(!bar)return;
+  const clamped=Math.max(0,Math.min(100,Number(pct)||0));
+  bar.value=clamped;
+}
+
 class SpeedChart {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
@@ -1392,12 +462,14 @@ class SpeedChart {
   resize() {
     if (!this.canvas) return;
     const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     this.canvas.width = rect.width * (window.devicePixelRatio || 1);
     this.canvas.height = rect.height * (window.devicePixelRatio || 1);
     this.draw();
   }
 
   addPoint(speedBps) {
+    if (this.canvas && this.canvas.width === 0) this.resize();
     this.history.push(speedBps);
     if (this.history.length > this.maxPoints) {
       this.history.shift();
@@ -1416,13 +488,11 @@ class SpeedChart {
     const W = this.canvas.width;
     const H = this.canvas.height;
     ctx.clearRect(0, 0, W, H);
-
     if (this.history.length === 0) return;
 
-    let maxSpeed = Math.max(...this.history, 1024 * 1024); // at least 1MB/s scale
+    const maxSpeed = Math.max(...this.history, 1024 * 1024);
 
-    // Draw grid lines
-    ctx.strokeStyle = 'rgba(255, 0, 104, 0.08)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
     ctx.lineWidth = 1;
     const gridLines = 4;
     for (let i = 1; i < gridLines; i++) {
@@ -1435,51 +505,37 @@ class SpeedChart {
 
     const points = this.history;
     const step = W / (this.maxPoints - 1);
-    
-    // Draw fill area under the line
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, 'rgba(255, 0, 104, 0.25)');
-    gradient.addColorStop(1, 'rgba(255, 0, 104, 0.0)');
+    gradient.addColorStop(0, 'rgba(240, 0, 100, 0.28)');
+    gradient.addColorStop(1, 'rgba(240, 0, 100, 0.0)');
 
     ctx.beginPath();
     points.forEach((val, idx) => {
       const x = idx * step;
-      const y = H - (val / maxSpeed) * (H - 30) - 15;
-      if (idx === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
+      const y = H - (val / maxSpeed) * (H - 28) - 14;
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     });
-    
-    ctx.strokeStyle = '#ff0068';
+
+    ctx.strokeStyle = '#F00064';
     ctx.lineWidth = 2.5;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Fill
     ctx.lineTo((points.length - 1) * step, H);
     ctx.lineTo(0, H);
     ctx.fillStyle = gradient;
     ctx.fill();
 
-    // Draw current speed value
     const currentSpeed = points[points.length - 1];
-    ctx.fillStyle = '#ff69b4';
-    ctx.font = `11px 'IBM Plex Mono', monospace`;
+    ctx.fillStyle = '#F4F4F5';
+    ctx.font = `12px 'JetBrains Mono', monospace`;
     ctx.textAlign = 'right';
-    
-    let speedText = '';
-    if (currentSpeed < 1024) speedText = currentSpeed.toFixed(0) + ' B/s';
-    else if (currentSpeed < 1048576) speedText = (currentSpeed / 1024).toFixed(1) + ' KB/s';
-    else speedText = (currentSpeed / 1048576).toFixed(1) + ' MB/s';
-    
-    ctx.fillText('Live: ' + speedText, W - 15, 25);
+    ctx.fillText('Live: ' + formatSpeed(currentSpeed), W - 12, 22);
   }
 }
 
-// ── Folder zipping helpers ──
 async function traverseDirectoryEntry(entry, path = "") {
   let files = [];
   if (entry.isFile) {
@@ -1495,12 +551,8 @@ async function traverseDirectoryEntry(entry, path = "") {
       let results = [];
       const readAll = () => {
         reader.readEntries((resultList) => {
-          if (resultList.length === 0) {
-            resolve(results);
-          } else {
-            results = results.concat(resultList);
-            readAll();
-          }
+          if (resultList.length === 0) resolve(results);
+          else { results = results.concat(resultList); readAll(); }
         }, reject);
       };
       readAll();
@@ -1519,49 +571,39 @@ async function handleFolderFiles(filesList) {
     const relPath = file.webkitRelativePath || file.name;
     const parts = relPath.split('/');
     const rootName = parts[0] || 'folder';
-    if (!groups[rootName]) {
-      groups[rootName] = [];
-    }
+    if (!groups[rootName]) groups[rootName] = [];
     groups[rootName].push(file);
   }
 
   const dropStatus = $('drop-status');
-  
   for (const [folderName, files] of Object.entries(groups)) {
     if (files.length === 1 && (!files[0].webkitRelativePath || !files[0].webkitRelativePath.includes('/'))) {
       addFiles(files);
       continue;
     }
-    
-    dropStatus.innerHTML = `<span style="color:var(--accent);">Compressing folder: ${folderName}... (0%)</span>`;
-    
+    dropStatus.style.color = 'var(--accent-pink)';
+    dropStatus.textContent = `Packaging folder "${folderName}"... (0%)`;
     const zip = new JSZip();
     for (const file of files) {
-      const relPath = file.webkitRelativePath || file.name;
-      zip.file(relPath, file);
+      zip.file(file.webkitRelativePath || file.name, file);
     }
-    
     try {
       const blob = await zip.generateAsync({type: "blob", compression: "DEFLATE"}, (metadata) => {
-        const percent = Math.round(metadata.percent);
-        dropStatus.innerHTML = `<span style="color:var(--accent);">Compressing folder: ${folderName}... (${percent}%)</span>`;
+        dropStatus.textContent = `Packaging folder "${folderName}"... (${Math.round(metadata.percent)}%)`;
       });
-      
       const zipFile = new File([blob], `${folderName}.zip`, {type: "application/zip"});
       addFiles([zipFile]);
-      dropStatus.innerHTML = `<span style="color:#4caf6a;">Folder compression complete!</span>`;
-      setTimeout(() => { dropStatus.textContent = ''; }, 3000);
+      dropStatus.style.color = 'var(--status-success)';
+      dropStatus.textContent = `Folder "${folderName}.zip" ready`;
+      setTimeout(() => { dropStatus.textContent = ''; dropStatus.style.color = ''; }, 3000);
     } catch (err) {
       console.error("Zipping failed:", err);
-      dropStatus.innerHTML = `<span style="color:var(--accent);">Compression failed: ${err.message}</span>`;
+      dropStatus.style.color = '#FDA4AF';
+      dropStatus.textContent = `Compression failed: ${err.message}`;
     }
   }
 }
 
-function randomHex(nBytes){
-  const b=nacl.randomBytes(nBytes);
-  return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('');
-}
 function hexEncode(bytes){
   return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -1588,22 +630,62 @@ function formatSpeed(bps){
   return (bps/1048576).toFixed(1)+' MB/s';
 }
 function formatSize(bytes){
-  if(bytes<1024)return bytes+'B';
-  if(bytes<1048576)return(bytes/1024).toFixed(1)+'KB';
-  if(bytes<1073741824)return(bytes/1048576).toFixed(1)+'MB';
-  return(bytes/1073741824).toFixed(1)+'GB';
+  if(bytes<1024)return bytes+' B';
+  if(bytes<1048576)return(bytes/1024).toFixed(1)+' KB';
+  if(bytes<1073741824)return(bytes/1048576).toFixed(1)+' MB';
+  return(bytes/1073741824).toFixed(1)+' GB';
 }
+
+const STATE_TO_STEP = {
+  waiting: 0,
+  select: 1,
+  negotiating: 2,
+  sending: 2,
+  'batch-done': 3,
+  complete: 3,
+};
+
 function show(id){
   ['waiting','select','negotiating','sending','batch-done','complete','error'].forEach(x=>$(x).classList.add('hidden'));
   $(id).classList.remove('hidden');
+
+  const card=$('transfer-card');
+  if(card){
+    card.dataset.state=id;
+    card.classList.toggle('is-wide', id==='waiting' || id==='select');
+  }
+
+  const pills=document.querySelectorAll('.step-pill');
+  if(id==='error'){
+    let errored=false;
+    pills.forEach(p=>{
+      if(p.classList.contains('is-active')){
+        p.classList.remove('is-active');
+        p.classList.add('is-error');
+        errored=true;
+      }
+    });
+    if(!errored&&pills[0])pills[0].classList.add('is-error');
+    return;
+  }
+
+  const activeIdx=STATE_TO_STEP[id]??0;
+  pills.forEach((p,idx)=>{
+    p.classList.remove('is-active','is-done','is-error');
+    if(idx<activeIdx||(id==='complete'&&idx===activeIdx)){
+      p.classList.add('is-done');
+    }else if(idx===activeIdx){
+      p.classList.add('is-active');
+    }
+  });
 }
+
 function showError(msg){
   phase='error';
   show('error');
   $('errmsg').textContent=msg;
 }
 
-// Access Key-derived token + key, matches the CLI's Access Key package.
 let currentPhrase='';
 let token='';
 let keyBytes=null;
@@ -1628,11 +710,11 @@ function copyURL(){
 }
 function copyPhrase(){
   navigator.clipboard.writeText(currentPhrase);
-  const btn=document.getElementById('copy-phrase-btn');
-  if(btn){
-    const prev=btn.textContent;
-    btn.textContent='Copied!';
-    setTimeout(()=>btn.textContent=prev,1500);
+  const label=$('copy-phrase-label');
+  if(label){
+    const prev=label.textContent;
+    label.textContent='Copied to clipboard';
+    setTimeout(()=>{label.textContent=prev;},1500);
   }
 }
 
@@ -1642,27 +724,23 @@ async function init(){
   const tokenHash=await sha256('transfera:token:'+normalized);
   token=hexEncode(tokenHash.slice(0,8));
   keyBytes=await sha256('transfera:key:'+normalized);
-  // Send Destination Nodes to /d/{token} so the same Access Key resolver works whether
-  // they type it on the homepage or scan the QR. /d/ probes the Vault Storage first
-  // and falls back to live WS pairing on 404.
   shareURL=location.origin+'/d/'+token+'#'+b64encode(keyBytes);
 
   $('phrase-display').textContent=currentPhrase;
   $('phrase-domain').textContent=location.host;
   $('share-url').textContent=shareURL;
 
-  // QR
   const qr=qrcode(0,'M');
   qr.addData(shareURL);
   qr.make();
   const modules=qr.getModuleCount();
-  const cellSize=Math.max(3,Math.floor(240/modules));
+  const cellSize=Math.max(3,Math.floor(200/modules));
   const canvas=document.createElement('canvas');
   const size=modules*cellSize;
   canvas.width=size;canvas.height=size;
   const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#ECE6DC';ctx.fillRect(0,0,size,size);
-  ctx.fillStyle='#1B1714';
+  ctx.fillStyle='#F4F4F5';ctx.fillRect(0,0,size,size);
+  ctx.fillStyle='#09090B';
   for(let r=0;r<modules;r++){
     for(let c=0;c<modules;c++){
       if(qr.isDark(r,c)) ctx.fillRect(c*cellSize,r*cellSize,cellSize,cellSize);
@@ -1671,7 +749,6 @@ async function init(){
   $('qr').innerHTML='';
   $('qr').appendChild(canvas);
 
-  // open the WS room at the derived token; Destination Node joins it via /d/ fallback
   const wsUrl=(location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws/'+token+'?role=origin';
   ws=new WebSocket(wsUrl);
   ws.binaryType='arraybuffer';
@@ -1682,25 +759,20 @@ function attachWS(){
   ws.onopen=()=>{
     const s=$('ws-status');
     s.classList.remove('err');s.classList.add('live');
-    s.innerHTML='<span class="dot"></span>SECURE GATEWAY ONLINE';
-    console.log('[WS] Connected to gateway');
+    s.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway online';
   };
 
   ws.onerror=(error)=>{
     const s=$('ws-status');
     s.classList.remove('live');s.classList.add('err');
-    s.innerHTML='<span class="dot"></span>SECURE GATEWAY OFFLINE';
+    s.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway offline';
     console.error('[WS] Connection error:', error);
     showError('Connection to Secure Gateway lost. Reload to retry.');
   };
 
-  ws.onclose=(event)=>{
-    console.log('[WS] Connection closed, code:', event.code);
+  ws.onclose=()=>{
     if(phase==='sending'||phase==='negotiating'){
       showError('Connection closed during '+phase+'. Destination Node may have disconnected.');
-      return;
-    }
-    if(phase==='batch-done'){
       return;
     }
   };
@@ -1708,9 +780,7 @@ function attachWS(){
   ws.onmessage=async(evt)=>{
     const enc=new Uint8Array(evt.data);
     const dec=decrypt(enc,keyBytes);
-    if(!dec){
-      return;
-    }
+    if(!dec)return;
     const msg=decode(dec);
     if(!msg)return;
 
@@ -1727,7 +797,6 @@ function attachWS(){
         phase='select';
         show('select');
       }else{
-        // Additional recipient joined in multi-recipient mode
         if(!supportsAes)peerSupportsAesGcm=false;
         recipientCount++;
         updateRecipientCount();
@@ -1757,11 +826,11 @@ const fileinput=$('fileinput');
 const folderinput=$('folderinput');
 
 dropzone.addEventListener('click',(e)=>{
-  if (e.target.id === 'select-folder-trigger') {
+  if (e.target.closest('#select-folder-trigger')) {
     e.preventDefault();
     e.stopPropagation();
     folderinput.click();
-  } else if (e.target.id === 'select-files-trigger') {
+  } else if (e.target.closest('#select-files-trigger')) {
     e.preventDefault();
     e.stopPropagation();
     fileinput.click();
@@ -1783,7 +852,6 @@ $('send-more-btn').addEventListener('click',()=>{
   if($('tab-files-btn')) $('tab-files-btn').click();
 });
 
-// File list management
 function addFiles(fileList){
   const files=[...fileList];
   files.forEach(f=>{
@@ -1798,25 +866,31 @@ function addFiles(fileList){
   updateFileList();
 }
 
+function updateSortButtons(){
+  $('sort-name-btn').classList.toggle('is-active', currentSort==='name');
+  $('sort-size-btn').classList.toggle('is-active', currentSort==='size');
+  $('sort-type-btn').classList.toggle('is-active', currentSort==='type');
+}
+
 function updateFileList(){
   const container=$('file-list-container');
   const list=$('file-list');
   const count=$('file-count');
   const total=$('total-size');
-  
+  updateSortButtons();
+
   if(selectedFiles.length===0){
     container.classList.add('hidden');
     return;
   }
-  
+
   container.classList.remove('hidden');
   count.textContent=selectedFiles.length+' file'+(selectedFiles.length>1?'s':'');
-  
+
   let totalBytes=0;
   selectedFiles.forEach(f=>totalBytes+=f.size);
   total.textContent='Total: '+formatSize(totalBytes);
-  
-  // Sort files
+
   const sorted=[...selectedFiles];
   if(currentSort==='name'){
     sorted.sort((a,b)=>a.name.localeCompare(b.name));
@@ -1824,105 +898,93 @@ function updateFileList(){
     sorted.sort((a,b)=>b.size-a.size);
   }else if(currentSort==='type'){
     sorted.sort((a,b)=>{
-      const extA=a.name.split('.').pop().toLowerCase();
-      const extB=b.name.split('.').pop().toLowerCase();
+      const extA=getFileExtension(a.name).toLowerCase();
+      const extB=getFileExtension(b.name).toLowerCase();
       return extA.localeCompare(extB);
     });
   }
-  
+
   list.innerHTML='';
   sorted.forEach((file,index)=>{
+    const ext=(getFileExtension(file.name)||'FILE').toUpperCase().slice(0,4);
     const item=document.createElement('div');
     item.className='file-item';
-    item.innerHTML=`
-      <div class="file-icon">${getFileIcon(file.name)}</div>
-      <div class="file-info">
-        <div class="file-name">${file.name}</div>
-        <div class="file-meta">${formatSize(file.size)} · ${getFileExtension(file.name).toUpperCase()}</div>
-      </div>
-      <button type="button" class="file-remove" data-index="${index}" title="Remove">✕</button>
-    `;
-    list.appendChild(item);
-  });
-  
-  // Add remove listeners
-  list.querySelectorAll('.file-remove').forEach(btn=>{
-    btn.addEventListener('click',(e)=>{
-      const idx=parseInt(e.target.dataset.index);
-      const originalIndex=selectedFiles.indexOf(sorted[idx]);
+
+    const chip=document.createElement('div');
+    chip.className='file-ext-chip';
+    chip.textContent=ext;
+
+    const info=document.createElement('div');
+    info.className='file-info';
+
+    const nameEl=document.createElement('div');
+    nameEl.className='file-name';
+    nameEl.textContent=file.name;
+
+    const metaEl=document.createElement('div');
+    metaEl.className='file-meta';
+    metaEl.textContent=formatSize(file.size)+' · '+ext;
+
+    info.appendChild(nameEl);
+    info.appendChild(metaEl);
+
+    const removeBtn=document.createElement('button');
+    removeBtn.type='button';
+    removeBtn.className='file-remove';
+    removeBtn.setAttribute('aria-label', 'Remove '+file.name);
+    removeBtn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    removeBtn.addEventListener('click',()=>{
+      const originalIndex=selectedFiles.indexOf(sorted[index]);
       if(originalIndex>-1){
         selectedFiles.splice(originalIndex,1);
         updateFileList();
       }
     });
-  });
-}
 
-function getFileIcon(filename){
-  const ext=getFileExtension(filename).toLowerCase();
-  const icons={
-    'pdf':'📄','doc':'📝','docx':'📝','txt':'📝','jpg':'🖼️','jpeg':'🖼️','png':'🖼️','gif':'🖼️','svg':'🖼️',
-    'mp4':'🎬','mov':'🎬','avi':'🎬','mkv':'🎬','mp3':'🎵','wav':'🎵','flac':'🎵',
-    'zip':'📦','rar':'📦','7z':'📦','tar':'📦','gz':'📦',
-    'js':'📜','html':'🌐','css':'🎨','json':'📋','xml':'📋',
-    'exe':'⚙️','dmg':'⚙️','app':'⚙️'
-  };
-  return icons[ext]||'📁';
+    item.appendChild(chip);
+    item.appendChild(info);
+    item.appendChild(removeBtn);
+    list.appendChild(item);
+  });
 }
 
 function getFileExtension(filename){
   const parts=filename.split('.');
   return parts.length>1?parts.pop():'';
 }
-
 function validateFileSize(file){
-  const maxSize=5*1024*1024*1024;
-  return file.size<=maxSize;
+  return file.size<=5*1024*1024*1024;
 }
 
-// Sort buttons
 $('sort-name-btn').addEventListener('click',()=>{currentSort='name';updateFileList();});
 $('sort-size-btn').addEventListener('click',()=>{currentSort='size';updateFileList();});
 $('sort-type-btn').addEventListener('click',()=>{currentSort='type';updateFileList();});
 $('clear-files-btn').addEventListener('click',()=>{selectedFiles=[];updateFileList();});
 $('send-selected-btn').addEventListener('click',()=>{
-  if(selectedFiles.length>0){
-    sendFiles(selectedFiles);
-  }
+  if(selectedFiles.length>0)sendFiles(selectedFiles);
 });
 
-// Multi-recipient mode handling
 $('multi-recipient-check').addEventListener('change',(e)=>{
   multiRecipientMode=e.target.checked;
-  if(multiRecipientMode){
-    // In multi-recipient mode, we don't establish P2P connections
-    // Files are broadcast to all recipients via the gateway
-    console.log('Multi-recipient mode enabled');
-  }else{
-    console.log('Multi-recipient mode disabled');
-  }
 });
 
 function updateRecipientCount(){
-  const label=recipientCount+' recipient'+(recipientCount===1?'':'s')+' connected';
+  const label=recipientCount+' receiver'+(recipientCount===1?'':'s')+' joined';
   const recipientStatus=$('recipient-status');
-  if(recipientStatus){
-    recipientStatus.textContent=label;
-  }
+  if(recipientStatus)recipientStatus.textContent=label;
   const status=$('ws-status');
-  if(status){
-    status.innerHTML='<span class="dot"></span>SECURE GATEWAY ONLINE · '+label;
-  }
+  if(status)status.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway · '+label;
 }
+
 dropzone.addEventListener('dragover',(e)=>{
   e.preventDefault();
   dropzone.classList.add('dragover');
-  const status=$('drop-status');
-  status.textContent=e.dataTransfer.files.length+' file'+(e.dataTransfer.files.length>1?'s':'');
+  const count=e.dataTransfer&&e.dataTransfer.files?e.dataTransfer.files.length:0;
+  if(count>0)$('drop-status').textContent=count+' item'+(count>1?'s':'')+' ready to add';
 });
 dropzone.addEventListener('dragleave',(e)=>{
   e.preventDefault();
-  if(e.relatedTarget&&!dropzone.contains(e.relatedTarget)){
+  if(!e.relatedTarget||!dropzone.contains(e.relatedTarget)){
     dropzone.classList.remove('dragover');
     $('drop-status').textContent='';
   }
@@ -1931,7 +993,7 @@ dropzone.addEventListener('drop',async (e)=>{
   e.preventDefault();
   dropzone.classList.remove('dragover');
   $('drop-status').textContent='';
-  
+
   const items = e.dataTransfer.items;
   if (items && items.length > 0) {
     let files = [];
@@ -1947,9 +1009,7 @@ dropzone.addEventListener('drop',async (e)=>{
         }
       }
     }
-    if (files.length > 0) {
-      addFiles(files);
-    }
+    if (files.length > 0) addFiles(files);
   } else if (e.dataTransfer.files.length) {
     addFiles(e.dataTransfer.files);
   }
@@ -1963,7 +1023,6 @@ async function sendFiles(fileList){
   $('neg-name').textContent=files.length===1?files[0].name:(files.length+' files');
 
   try{
-    // In multi-recipient mode, always use gateway for broadcasting
     if(multiRecipientMode){
       phase='sending';
       show('sending');
@@ -2010,8 +1069,9 @@ async function sendFiles(fileList){
       const label=files.length>1?'('+String(i+1)+'/'+String(files.length)+') ':'';
       $('filename').textContent=label+file.name;
       $('send-size').textContent=formatSize(file.size);
-      $('progress').style.width='0%';
+      setProgress(0);
       $('ptext').textContent='0%';
+      $('speed').textContent='';
       await streamFile(file,sendFn);
       totalSent+=file.size;
     }
@@ -2064,7 +1124,6 @@ function getOptimalChunkSize(){
   if(typeof pc!=='undefined'&&pc&&pc.sctp&&pc.sctp.maxMessageSize>=262144){
     return 240*1024;
   }
-  // Stay safely under 64 KB including 5-byte frame header + 40-byte NaCl overhead
   return 63*1024;
 }
 
@@ -2124,7 +1183,7 @@ async function streamFile(file,sendFn){
           const speed=elapsed>0?sent/elapsed:0;
           if (speedChart) speedChart.addPoint(speed);
           requestAnimationFrame(()=>{
-            $('progress').style.width=pct+'%';
+            setProgress(pct);
             $('ptext').textContent=pct+'% · '+formatSize(sent)+' / '+formatSize(file.size);
             $('speed').textContent=formatSpeed(speed);
           });
@@ -2144,7 +1203,7 @@ async function streamFile(file,sendFn){
           const speed=elapsed>0?sent/elapsed:0;
           if (speedChart) speedChart.addPoint(speed);
           requestAnimationFrame(()=>{
-            $('progress').style.width=pct+'%';
+            setProgress(pct);
             $('ptext').textContent=pct+'% · '+formatSize(sent)+' / '+formatSize(file.size);
             $('speed').textContent=formatSpeed(speed);
           });
@@ -2193,33 +1252,6 @@ async function sendWS(plaintext){
 
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
 
-// Utility: Log transfer events for debugging
-function logTransferEvent(event, data){
-  console.log(`[Transfer] ${event}:`, data);
-}
-
-// Theme switcher
-const themeToggle = $('theme-toggle');
-const themeIcon = $('theme-icon');
-let activeTheme = localStorage.getItem('theme') || 'obsidian';
-document.documentElement.setAttribute('data-theme', activeTheme);
-updateThemeUI();
-
-themeToggle.addEventListener('click', () => {
-  activeTheme = activeTheme === 'matrix' ? 'obsidian' : 'matrix';
-  document.documentElement.setAttribute('data-theme', activeTheme);
-  localStorage.setItem('theme', activeTheme);
-  updateThemeUI();
-});
-
-function updateThemeUI() {
-  if (activeTheme === 'matrix') {
-    themeIcon.style.color = '#22c55e';
-  } else {
-    themeIcon.style.color = '#ef4444';
-  }
-}
-
 // Tab switcher
 const tabFilesBtn = $('tab-files-btn');
 const tabClipBtn = $('tab-clip-btn');
@@ -2227,25 +1259,21 @@ const tabFilesContent = $('tab-files-content');
 const tabClipContent = $('tab-clip-content');
 
 tabFilesBtn.addEventListener('click', () => {
-  tabFilesBtn.style.color = 'var(--fg)';
-  tabFilesBtn.style.borderBottom = '2px solid var(--accent)';
-  tabClipBtn.style.color = 'var(--muted)';
-  tabClipBtn.style.borderBottom = 'none';
+  tabFilesBtn.classList.add('is-active');
+  tabClipBtn.classList.remove('is-active');
+  tabFilesBtn.setAttribute('aria-selected', 'true');
+  tabClipBtn.setAttribute('aria-selected', 'false');
   tabFilesContent.classList.remove('hidden');
   tabClipContent.classList.add('hidden');
-  tabClipContent.style.display = 'none';
-  tabFilesContent.style.display = 'block';
 });
 
 tabClipBtn.addEventListener('click', () => {
-  tabClipBtn.style.color = 'var(--fg)';
-  tabClipBtn.style.borderBottom = '2px solid var(--accent)';
-  tabFilesBtn.style.color = 'var(--muted)';
-  tabFilesBtn.style.borderBottom = 'none';
+  tabClipBtn.classList.add('is-active');
+  tabFilesBtn.classList.remove('is-active');
+  tabClipBtn.setAttribute('aria-selected', 'true');
+  tabFilesBtn.setAttribute('aria-selected', 'false');
   tabClipContent.classList.remove('hidden');
   tabFilesContent.classList.add('hidden');
-  tabFilesContent.style.display = 'none';
-  tabClipContent.style.display = 'block';
 });
 
 // Send clipboard notes
@@ -2256,6 +1284,7 @@ $('send-text-btn').addEventListener('click', async () => {
     if (!transportReady) {
       phase = 'negotiating';
       show('negotiating');
+      $('neg-name').textContent = 'Text Snippet';
       try {
         await negotiateDirectLink();
         usingDirectLinkMedia = true;
@@ -2282,11 +1311,11 @@ $('send-text-btn').addEventListener('click', async () => {
 
     const payload = new TextEncoder().encode(val);
     const sendFn = usingDirectLinkMedia ? sendDC : sendWS;
-    
+
     $('filename').textContent = 'Text Snippet';
     $('send-size').textContent = formatSize(payload.length);
-    $('progress').style.width = '50%';
-    $('ptext').textContent = 'Sending text...';
+    setProgress(50);
+    $('ptext').textContent = 'Sending text snippet...';
     $('speed').textContent = '';
 
     await sendFn(encode(MSG_CLIPBOARD, payload));
