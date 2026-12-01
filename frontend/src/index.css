@@ -19,6 +19,7 @@
     --status-success: #10B981;
 
     --font-brand: 'Gafter', 'Syne', 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-meta: 'BaticaSans', 'Batica', 'Archivo', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -442,6 +443,15 @@
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1;
+  }
+
+  .hero-meta-strip {
+    font-family: var(--font-meta);
+    font-style: italic;
+    font-weight: 600;
+    font-variation-settings: 'wdth' 115;
+    font-size-adjust: from-font;
+    letter-spacing: 0.015em;
   }
 
   .site-header .site-logo {

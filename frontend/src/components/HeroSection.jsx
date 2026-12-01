@@ -58,14 +58,14 @@ export default function HeroSection() {
             </div>
 
             {/* Telemetry Status Strip */}
-            <p className="mt-6 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 font-mono text-[0.75rem] tracking-[0.015em] text-[#A1A1AA]">
-              <span className="inline-flex items-center gap-2 font-medium text-[#E4E4E7]">
+            <p className="hero-meta-strip mt-6 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[0.8125rem] text-[#D4D4D8]">
+              <span className="inline-flex items-center gap-2 text-[#F4F4F5]">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" aria-hidden="true" />
                 <span>Gateway online</span>
               </span>
-              <span className="text-[#52525B]" aria-hidden="true">/</span>
+              <span className="text-[#FF4D8D]/70" aria-hidden="true">/</span>
               <span>NaCl secretbox</span>
-              <span className="text-[#52525B]" aria-hidden="true">/</span>
+              <span className="text-[#FF4D8D]/70" aria-hidden="true">/</span>
               <span>Zero server storage</span>
             </p>
           </div>
