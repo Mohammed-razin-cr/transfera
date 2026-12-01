@@ -126,7 +126,7 @@ export default function TransferPreview() {
   }
 
   return (
-    <div className="surface-panel relative mx-auto max-w-2xl overflow-hidden shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <div className="surface-panel workflow-preview-card relative mx-auto max-w-2xl overflow-hidden shadow-[0_24px_64px_-12px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]">
       {/* Subtle Top Ambient Accent */}
       <div
         aria-hidden="true"
@@ -206,8 +206,8 @@ export default function TransferPreview() {
               transition={{ duration: 0.18 }}
               className="space-y-4"
             >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#27272A] bg-[#17171B]">
                     <UploadCloud className="h-4 w-4 text-[#FF4D8D]" aria-hidden="true" />
                   </div>
@@ -260,19 +260,19 @@ export default function TransferPreview() {
               transition={{ duration: 0.18 }}
               className="flex flex-col gap-5 sm:flex-row sm:items-center"
             >
-              <div className="shrink-0 self-start rounded-lg border border-[#27272A] bg-[#09090B] p-2.5">
+              <div className="shrink-0 self-center rounded-lg border border-[#27272A] bg-[#09090B] p-2.5 sm:self-start">
                 <PreviewQrSvg />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium text-[#A1A1AA]">Session Access Key</p>
-                <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#09090B] px-3.5 py-2.5">
+                <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[#27272A] bg-[#09090B] px-3 py-2 sm:px-3.5 sm:py-2.5">
                   <span className="truncate font-mono text-xs font-semibold tracking-wider text-[#F4F4F5]">
                     AURORA VORTEX SIGNAL CLOUD 73
                   </span>
                   <button
                     type="button"
                     onClick={handleCopyKey}
-                    className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-xs font-medium text-[#A1A1AA] hover:bg-[#17171B] hover:text-[#F4F4F5]"
+                    className="inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded px-2.5 py-1 text-xs font-medium text-[#A1A1AA] hover:bg-[#17171B] hover:text-[#F4F4F5]"
                     aria-label="Copy sample access key"
                   >
                     {copied ? (
@@ -305,8 +305,8 @@ export default function TransferPreview() {
               className="flex h-full flex-col justify-between gap-6"
             >
               <div>
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#27272A] bg-[#09090B]/65 p-3.5">
-                  <div className="flex items-center gap-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#27272A] bg-[#09090B]/65 p-3.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#F00064]/25 bg-[#F00064]/10">
                       <FileArchive className="h-4 w-4 text-[#FF4D8D]" aria-hidden="true" />
                     </div>
@@ -325,7 +325,7 @@ export default function TransferPreview() {
                       type="button"
                       onClick={() => setIsPlaying((prev) => !prev)}
                       aria-label={isPlaying ? 'Pause live transfer preview' : 'Play live transfer preview'}
-                      className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D8D]"
+                      className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D8D]"
                     >
                       {isPlaying ? (
                         <>
@@ -369,7 +369,7 @@ export default function TransferPreview() {
                       )}
                     </div>
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between text-xs tabular-nums">
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs tabular-nums">
                     <span className="inline-flex items-center font-medium text-[#A1A1AA]">
                       {isPlaying && !prefersReducedMotion && !isTransferComplete && (
                         <motion.span
@@ -401,17 +401,17 @@ export default function TransferPreview() {
               </div>
 
               <dl className="grid grid-cols-1 gap-3 rounded-xl border border-[#27272A] bg-[#09090B]/50 p-3.5 sm:grid-cols-12 sm:gap-0 sm:divide-x sm:divide-[#27272A]">
-                <div className="sm:col-span-4 sm:pr-3">
+                <div className="min-w-0 sm:col-span-4 sm:pr-3">
                   <dt className="text-[11px] uppercase tracking-wider text-[#94949E]">Transport</dt>
-                  <dd className="mt-1 whitespace-nowrap text-xs font-medium text-[#F4F4F5]">WebRTC Direct</dd>
+                  <dd className="mt-1 text-xs font-medium text-[#F4F4F5] sm:whitespace-nowrap">WebRTC Direct</dd>
                 </div>
-                <div className="sm:col-span-5 sm:px-3">
+                <div className="min-w-0 sm:col-span-5 sm:px-3">
                   <dt className="text-[11px] uppercase tracking-wider text-[#94949E]">Cipher</dt>
-                  <dd className="mt-1 whitespace-nowrap font-mono text-xs text-[#F4F4F5]">AES-256-GCM</dd>
+                  <dd className="mt-1 font-mono text-xs text-[#F4F4F5] sm:whitespace-nowrap">AES-256-GCM</dd>
                 </div>
-                <div className="sm:col-span-3 sm:pl-3">
+                <div className="min-w-0 sm:col-span-3 sm:pl-3">
                   <dt className="text-[11px] uppercase tracking-wider text-[#94949E]">Server disk</dt>
-                  <dd className="mt-1 whitespace-nowrap text-xs font-medium text-[#10B981]">0 bytes</dd>
+                  <dd className="mt-1 text-xs font-medium text-[#10B981] sm:whitespace-nowrap">0 bytes</dd>
                 </div>
               </dl>
             </motion.div>

@@ -141,7 +141,12 @@ export default function TerminalDemo() {
               </div>
 
               {/* Terminal body */}
-              <div className="p-3.5 sm:p-6 min-h-[260px] sm:min-h-[300px] font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Interactive transfera CLI demo output"
+                className="p-3.5 sm:p-6 min-h-[260px] sm:min-h-[300px] font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto"
+              >
                 <div className="mb-3 font-mono text-[9px] sm:text-[10px] tracking-widest uppercase" style={{ color: 'rgba(255,255,255,0.25)' }}>
                   ~/documents $
                 </div>
@@ -156,8 +161,9 @@ export default function TerminalDemo() {
                     </span>
                     {line.copyable && (
                       <button
+                        type="button"
                         onClick={handleCopy}
-                        className="opacity-70 sm:opacity-0 sm:group-hover/line:opacity-100 transition-opacity duration-200 flex-shrink-0 p-1"
+                        className="inline-flex min-h-[28px] min-w-[28px] flex-shrink-0 items-center justify-center rounded opacity-80 transition-opacity duration-200 sm:opacity-0 sm:group-hover/line:opacity-100"
                         aria-label="Copy access key"
                       >
                         {copied

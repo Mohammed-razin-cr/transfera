@@ -216,6 +216,7 @@ export default function Navbar() {
 
   const headerRef = useRef(null)
   const innerRef = useRef(null)
+  const menuButtonRef = useRef(null)
   const menuRef = useRef(null)
   const collapsedAtWidthRef = useRef(0)
 
@@ -292,7 +293,20 @@ export default function Navbar() {
     observer.observe(menu)
     measure()
 
+    const handleMenuToggle = (e) => {
+      if (e.newState !== 'open' || header.classList.contains('is-wide')) return
+      if (CSS.supports('position-area', 'block-end')) return
+      const btn = menuButtonRef.current
+      if (!btn) return
+      const br = btn.getBoundingClientRect()
+      const maxH = Math.max(220, window.innerHeight - br.bottom - 16)
+      menu.style.insetBlockStart = `${Math.round(br.bottom + 8)}px`
+      menu.style.maxBlockSize = `${maxH}px`
+    }
+    menu.addEventListener('toggle', handleMenuToggle)
+
     return () => {
+      menu.removeEventListener('toggle', handleMenuToggle)
       observer.disconnect()
       if (rafId !== null) cancelAnimationFrame(rafId)
     }
@@ -334,9 +348,9 @@ export default function Navbar() {
         <div className="promo-ribbon">
           <div className="promo-inner">
             <span className="promo-pill-solid">E2EE LIVE</span>
-            <span>Transfer files directly at full speed with</span>
+            <span className="promo-secondary">Transfer files directly at full speed with</span>
             <span className="promo-pill-glass font-mono text-[11px]">AES-256-GCM</span>
-            <span>and zero disk storage.</span>
+            <span className="promo-secondary">and zero disk storage.</span>
             <a href="/live" className="promo-pill-glass promo-pill-cta">
               <span>Start transfer</span>
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -365,13 +379,15 @@ export default function Navbar() {
 
           <nav aria-label="Primary" className="site-nav">
             <button
+              ref={menuButtonRef}
               type="button"
               className="menu-button"
               aria-controls={menuId}
+              aria-label="Open navigation menu"
               {...{ popovertarget: menuId, popovertargetaction: 'toggle' }}
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
-              <span>Menu</span>
+              <span className="menu-button-label">Menu</span>
             </button>
 
             <ul

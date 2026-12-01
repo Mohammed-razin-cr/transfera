@@ -95,7 +95,7 @@ export default function SecuritySection() {
                       className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
                       <dt className="text-xs font-medium text-[#A1A1AA]">{spec.label}</dt>
-                      <dd className="font-mono text-xs text-[#F4F4F5] sm:text-right">{spec.value}</dd>
+                      <dd className="break-words font-mono text-xs text-[#F4F4F5] sm:text-right">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>

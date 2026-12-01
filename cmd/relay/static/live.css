@@ -37,9 +37,30 @@
 html {
   font-size: 16px;
   color-scheme: dark;
-  overflow-x: hidden;
+  scroll-padding-top: calc(112px + env(safe-area-inset-top, 0px));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+img,
+video {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
 }
 
 body {
@@ -294,10 +315,13 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 1.5rem);
+  padding-block: clamp(1.25rem, 4vw, 3rem);
+  padding-inline-start: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(clamp(1rem, 4vw, 1.5rem), env(safe-area-inset-right, 0px));
 }
 
 .transfer-card {
+  container: transfer-card / inline-size;
   width: 100%;
   max-width: 620px;
   border-radius: 16px;
@@ -395,6 +419,12 @@ button {
 
 .step-pill.is-error .step-dot {
   background: var(--accent-hover);
+}
+
+@container transfer-card (inline-size <= 29rem) {
+  .card-stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 480px) {
@@ -629,9 +659,14 @@ progress.loading-spinner.is-emerald:indeterminate {
   overflow: hidden;
 }
 
-@media (min-width: 680px) {
+@container transfer-card (inline-size >= 38rem) {
   .pairing-grid {
     grid-template-columns: 1.15fr 0.85fr;
+  }
+
+  .pairing-pane + .pairing-pane {
+    border-top: 0;
+    border-left: 1px solid var(--border-subtle);
   }
 }
 
@@ -642,13 +677,6 @@ progress.loading-spinner.is-emerald:indeterminate {
 
 .pairing-pane + .pairing-pane {
   border-top: 1px solid var(--border-subtle);
-}
-
-@media (min-width: 680px) {
-  .pairing-pane + .pairing-pane {
-    border-top: 0;
-    border-left: 1px solid var(--border-subtle);
-  }
 }
 
 .qr-pane {
@@ -1384,8 +1412,15 @@ progress.transfer-progress::-moz-progress-bar {
 
 .meta-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+@container transfer-card (inline-size <= 31rem) {
+  .meta-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -1393,6 +1428,10 @@ progress.transfer-progress::-moz-progress-bar {
     grid-template-columns: 1fr;
     gap: 10px;
   }
+}
+
+.meta-item {
+  min-width: 0;
 }
 
 .meta-item dt {
@@ -1511,7 +1550,9 @@ progress.transfer-progress::-moz-progress-bar {
   position: relative;
   z-index: 1;
   border-top: 1px solid var(--border-subtle);
-  padding: 16px clamp(1rem, 4vw, 2rem);
+  padding-block: 16px max(16px, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
+  padding-inline-end: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right, 0px));
 }
 
 .bottom-bar-inner {
@@ -1528,8 +1569,9 @@ progress.transfer-progress::-moz-progress-bar {
 
 .bottom-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 12px 18px;
 }
 
 .bottom-links a {
@@ -1548,8 +1590,9 @@ progress.transfer-progress::-moz-progress-bar {
   .sort-btn,
   .clear-btn,
   .file-remove,
-  .bottom-links a {
-    min-height: 36px;
+  .bottom-links a,
+  .checkbox-row {
+    min-height: 44px;
   }
   .btn-primary,
   .btn-secondary {

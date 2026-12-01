@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Receive · Transfera</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=20260510a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,9 +17,9 @@
     <div class="promo-ribbon">
       <div class="promo-inner">
         <span class="promo-pill-solid">E2EE LIVE</span>
-        <span>Transfer files directly at full speed with</span>
+        <span class="promo-secondary">Transfer files directly at full speed with</span>
         <span class="promo-pill-glass" style="font-family:var(--font-mono,monospace);font-size:11px;">AES-256-GCM</span>
-        <span>and zero disk storage.</span>
+        <span class="promo-secondary">and zero disk storage.</span>
         <a href="/live" class="promo-pill-glass">
           <span>Start transfer</span>
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
@@ -48,13 +48,14 @@
             popovertarget="site-menu"
             popovertargetaction="toggle"
             aria-controls="site-menu"
+            aria-label="Open navigation menu"
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="4" y1="6" x2="20" y2="6"></line>
               <line x1="4" y1="12" x2="20" y2="12"></line>
               <line x1="4" y1="18" x2="20" y2="18"></line>
             </svg>
-            <span>Menu</span>
+            <span class="menu-button-label">Menu</span>
           </button>
 
           <ul id="site-menu" class="site-menu" popover="auto">

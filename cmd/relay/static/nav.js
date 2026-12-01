@@ -10,8 +10,18 @@
     var header = document.querySelector('.site-header');
     if (!header) return;
     var inner = header.querySelector('.header-inner');
+    var menuButton = header.querySelector('.menu-button');
     var menu = header.querySelector('.site-menu');
     if (!inner || !menu) return;
+
+    menu.addEventListener('toggle', function (e) {
+      if (e.newState !== 'open' || header.classList.contains('is-wide')) return;
+      if (CSS.supports('position-area', 'block-end') || !menuButton) return;
+      var br = menuButton.getBoundingClientRect();
+      var maxH = Math.max(220, window.innerHeight - br.bottom - 16);
+      menu.style.insetBlockStart = Math.round(br.bottom + 8) + 'px';
+      menu.style.maxBlockSize = maxH + 'px';
+    });
 
     var promo = header.querySelector('.promo-ribbon');
     var promoClose = header.querySelector('.promo-close');

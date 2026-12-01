@@ -158,7 +158,7 @@ export default function Footer() {
       {/* Bottom Legal Bar */}
       <div className="border-t border-[#27272A]">
         <div className="section-container">
-          <div className="section-inner flex flex-col items-start justify-between gap-2 border-x border-[#27272A] px-6 py-5 text-xs text-[#94949E] sm:flex-row sm:items-center sm:px-8">
+          <div className="section-inner flex flex-col items-start justify-between gap-2 border-x border-[#27272A] px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] text-xs text-[#94949E] sm:flex-row sm:items-center sm:px-8">
             <p>© 2026 Transfera · Open source software</p>
             <p className="font-mono text-[11px] text-[#94949E]">
               WebRTC · AES-256-GCM · Zero disk writes
