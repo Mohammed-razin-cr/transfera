@@ -12,6 +12,7 @@ import {
   Sparkles,
   Wifi,
   Workflow,
+  X,
 } from 'lucide-react'
 
 const useCaseItems = [
@@ -58,7 +59,7 @@ function DropdownGroup({ idPrefix, label, heading, items, isWide, pathname, onNa
     if (isWide && submenu && submenu.matches(':popover-open') && typeof submenu.hidePopover === 'function') {
       try {
         submenu.hidePopover()
-      } catch (_) {}
+      } catch (_) { }
     }
   }, [pathname, isWide])
 
@@ -104,7 +105,7 @@ function DropdownGroup({ idPrefix, label, heading, items, isWide, pathname, onNa
     if (submenu && trigger && typeof submenu.showPopover === 'function' && !submenu.matches(':popover-open')) {
       try {
         submenu.showPopover({ source: trigger })
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
@@ -115,7 +116,7 @@ function DropdownGroup({ idPrefix, label, heading, items, isWide, pathname, onNa
     if (submenu && typeof submenu.hidePopover === 'function' && submenu.matches(':popover-open')) {
       try {
         submenu.hidePopover()
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
@@ -127,7 +128,7 @@ function DropdownGroup({ idPrefix, label, heading, items, isWide, pathname, onNa
       if (submenu && typeof submenu.hidePopover === 'function' && submenu.matches(':popover-open')) {
         try {
           submenu.hidePopover()
-        } catch (_) {}
+        } catch (_) { }
       }
     }
   }
@@ -202,6 +203,13 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [isWide, setIsWide] = useState(false)
   const [isMeasuring, setIsMeasuring] = useState(false)
+  const [promoDismissed, setPromoDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem('transfera_promo_ribbon_dismissed') === '1'
+    } catch (_) {
+      return false
+    }
+  })
 
   const { pathname } = useLocation()
   const menuId = useId()
@@ -303,6 +311,13 @@ export default function Navbar() {
     closeMenus()
   }, [pathname, isWide])
 
+  const dismissPromo = () => {
+    setPromoDismissed(true)
+    try {
+      sessionStorage.setItem('transfera_promo_ribbon_dismissed', '1')
+    } catch (_) { }
+  }
+
   const headerClass = [
     'site-header',
     scrolled ? 'site-header-scrolled' : '',
@@ -314,12 +329,36 @@ export default function Navbar() {
 
   return (
     <header ref={headerRef} className={headerClass}>
-      {/* Main Header Row */}
+      {/* Top Pink / Crimson / Red Gradient Announcement Ribbon */}
+      {!promoDismissed && (
+        <div className="promo-ribbon">
+          <div className="promo-inner">
+            <span className="promo-pill-solid">E2EE LIVE</span>
+            <span>Transfer files directly at full speed with</span>
+            <span className="promo-pill-glass font-mono text-[11px]">AES-256-GCM</span>
+            <span>and zero disk storage.</span>
+            <a href="/live" className="promo-pill-glass promo-pill-cta">
+              <span>Start transfer</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
+          <button
+            type="button"
+            className="promo-close"
+            onClick={dismissPromo}
+            aria-label="Dismiss announcement"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Winden-Style Header Row */}
       <div className="nav-bar">
         <div ref={innerRef} className="header-inner">
           <Link to="/" className="site-logo" aria-label="Transfera home">
             <span className="brand-seal">
-              <img src="/static/logo.png" alt="" width="18" height="18" aria-hidden="true" />
+              <img src="/static/logo.png" alt="" width="28" height="28" aria-hidden="true" />
             </span>
             <span>Transfera</span>
           </Link>

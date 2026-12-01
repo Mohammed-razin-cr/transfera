@@ -1284,7 +1284,15 @@ progress.transfer-progress {
   border-radius: 9999px;
   background: var(--border-subtle);
   overflow: clip;
-  --progress-bar-fill: linear-gradient(90deg, var(--accent-primary), var(--accent-pink));
+  --progress-bar-fill: linear-gradient(
+    90deg,
+    var(--accent-primary) 0%,
+    var(--accent-pink) 45%,
+    #ff7eb0 50%,
+    var(--accent-pink) 55%,
+    var(--accent-primary) 100%
+  );
+  --progress-bar-animation: transfer-progress-flow 1.8s linear infinite;
 }
 
 progress.transfer-progress::-webkit-progress-bar {
@@ -1293,13 +1301,26 @@ progress.transfer-progress::-webkit-progress-bar {
 
 progress.transfer-progress::-webkit-progress-value {
   background: var(--progress-bar-fill);
+  background-size: 200% 100%;
   border-radius: 9999px;
+  animation: var(--progress-bar-animation);
   transition: inline-size 140ms ease;
 }
 
 progress.transfer-progress::-moz-progress-bar {
   background: var(--progress-bar-fill);
+  background-size: 200% 100%;
   border-radius: 9999px;
+  animation: var(--progress-bar-animation);
+}
+
+@keyframes transfer-progress-flow {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
 }
 
 .progress-stats {
@@ -1539,6 +1560,10 @@ progress.transfer-progress::-moz-progress-bar {
 @media (prefers-reduced-motion: reduce) {
   .block {
     animation: none;
+  }
+  progress.transfer-progress {
+    --progress-bar-animation: none;
+    --progress-bar-fill: linear-gradient(90deg, var(--accent-primary), var(--accent-pink));
   }
   progress.loading-spinner:indeterminate {
     --_used-spinner-duration: 6s;

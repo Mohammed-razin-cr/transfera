@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowUpRight,
@@ -8,6 +8,8 @@ import {
   FileArchive,
   FileText,
   Lock,
+  Pause,
+  Play,
   QrCode,
   Send,
   UploadCloud,
@@ -64,10 +66,59 @@ function PreviewQrSvg() {
   )
 }
 
+const PREVIEW_TOTAL_MB = 42.8
+const TRANSFER_RAMP_MS = 3800
+const TRANSFER_HOLD_MS = 1100
+const TRANSFER_CYCLE_MS = TRANSFER_RAMP_MS + TRANSFER_HOLD_MS
+
 export default function TransferPreview() {
   const [activeStage, setActiveStage] = useState('transfer')
   const [copied, setCopied] = useState(false)
   const prefersReducedMotion = useReducedMotion()
+  const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion)
+  const [cycleElapsedMs, setCycleElapsedMs] = useState(() =>
+    prefersReducedMotion ? TRANSFER_RAMP_MS * 0.73 : TRANSFER_RAMP_MS * 0.24
+  )
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setIsPlaying(false)
+    }
+  }, [prefersReducedMotion])
+
+  useEffect(() => {
+    if (!isPlaying || activeStage !== 'transfer') return undefined
+    let frameId = 0
+    let lastTime = performance.now()
+
+    const tick = (now) => {
+      const dt = Math.min(now - lastTime, 100)
+      lastTime = now
+      setCycleElapsedMs((prev) => (prev + dt) % TRANSFER_CYCLE_MS)
+      frameId = window.requestAnimationFrame(tick)
+    }
+
+    frameId = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [isPlaying, activeStage])
+
+  const rawRatio = Math.min(cycleElapsedMs / TRANSFER_RAMP_MS, 1)
+  // Smooth ease-in-out acceleration/settling while transferring
+  const transferRatio =
+    rawRatio >= 1
+      ? 1
+      : rawRatio < 0.5
+        ? 0.04 + 0.96 * (2 * rawRatio * rawRatio)
+        : 0.04 + 0.96 * (1 - Math.pow(-2 * rawRatio + 2, 2) / 2)
+  const transferPercent = Math.round(transferRatio * 100)
+  const transferredMb = PREVIEW_TOTAL_MB * transferRatio
+  const isTransferComplete = rawRatio >= 1
+  const liveSpeedMbps = isTransferComplete
+    ? 86.4
+    : isPlaying
+      ? 84.6 + Math.sin(cycleElapsedMs * 0.005) * 5.8 + Math.cos(cycleElapsedMs * 0.011) * 1.9
+      : 84.6
+  const remainingSec = Math.max(0, (PREVIEW_TOTAL_MB - transferredMb) / liveSpeedMbps)
 
   const handleCopyKey = () => {
     setCopied(true)
@@ -266,35 +317,85 @@ export default function TransferPreview() {
                       <p className="text-xs text-[#94949E]">Figma Archive</p>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 font-mono text-xs text-[#D4D4D8] tabular-nums">
-                    31.4 / 42.8 MB
-                  </span>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-md border border-[#27272A] bg-[#111114] px-2.5 py-1 font-mono text-xs text-[#D4D4D8] tabular-nums">
+                      {transferredMb.toFixed(1)} / {PREVIEW_TOTAL_MB.toFixed(1)} MB
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsPlaying((prev) => !prev)}
+                      aria-label={isPlaying ? 'Pause live transfer preview' : 'Play live transfer preview'}
+                      className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-[#27272A] bg-[#111114] px-2 py-1 text-[11px] font-medium text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#F4F4F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4D8D]"
+                    >
+                      {isPlaying ? (
+                        <>
+                          <Pause className="h-3 w-3" aria-hidden="true" />
+                          <span>Pause</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="h-3 w-3" aria-hidden="true" />
+                          <span>Play</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="mt-5">
-                  <div className="relative h-2 w-full overflow-hidden rounded-full bg-[#27272A]">
+                  <div
+                    role="progressbar"
+                    aria-label="Simulated live file transfer progress"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={transferPercent}
+                    className="relative h-2 w-full overflow-hidden rounded-full bg-[#27272A]"
+                  >
                     <div
-                      className="relative h-full overflow-hidden rounded-full bg-gradient-to-r from-[#D9005A] to-[#FF4D8D] shadow-[0_0_12px_rgba(240,0,100,0.45)]"
-                      style={{ width: '73%' }}
+                      className="relative h-full w-full overflow-hidden rounded-full bg-gradient-to-r from-[#D9005A] via-[#F00064] to-[#FF4D8D] shadow-[0_0_12px_rgba(240,0,100,0.45)]"
+                      style={{
+                        transform: `translateX(-${((1 - transferRatio) * 100).toFixed(2)}%)`,
+                        willChange: isPlaying ? 'transform' : 'auto',
+                      }}
                     >
-                      {!prefersReducedMotion && (
+                      {isPlaying && !prefersReducedMotion && (
                         <motion.span
                           aria-hidden="true"
                           initial={{ x: '-100%' }}
                           animate={{ x: '200%' }}
-                          transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }}
-                          className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                          transition={{ repeat: Infinity, duration: 1.4, ease: 'linear' }}
+                          className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
                         />
                       )}
                     </div>
                   </div>
                   <div className="mt-2.5 flex items-center justify-between text-xs tabular-nums">
-                    <span className="font-medium text-[#A1A1AA]">
-                      <span className="text-[#F4F4F5]">73%</span>
+                    <span className="inline-flex items-center font-medium text-[#A1A1AA]">
+                      {isPlaying && !prefersReducedMotion && !isTransferComplete && (
+                        <motion.span
+                          aria-hidden="true"
+                          animate={{ opacity: [1, 0.35, 1] }}
+                          transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
+                          className="mr-2 h-1.5 w-1.5 rounded-full bg-[#FF4D8D] shadow-[0_0_8px_rgba(255,77,141,0.8)]"
+                        />
+                      )}
+                      {isTransferComplete && (
+                        <span
+                          aria-hidden="true"
+                          className="mr-2 h-1.5 w-1.5 rounded-full bg-[#10B981]"
+                        />
+                      )}
+                      <span className="text-[#F4F4F5]">{transferPercent}%</span>
                       <span className="mx-1.5 text-[#52525B]">·</span>
-                      <span className="font-mono text-[#D4D4D8]">84.6 MB/s</span>
+                      <span className="font-mono text-[#D4D4D8]">
+                        {liveSpeedMbps.toFixed(1)} MB/s
+                      </span>
                     </span>
-                    <span className="font-mono text-[#A1A1AA]">~0.1s remaining</span>
+                    <span className="font-mono text-[#A1A1AA]">
+                      {isTransferComplete
+                        ? 'Verified · SHA-256 ok'
+                        : `~${remainingSec.toFixed(1)}s remaining`}
+                    </span>
                   </div>
                 </div>
               </div>
