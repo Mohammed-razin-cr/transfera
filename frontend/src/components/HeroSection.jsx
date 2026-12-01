@@ -6,7 +6,7 @@ export default function HeroSection() {
   const prefersReducedMotion = useReducedMotion()
 
   return (
-    <section className="relative overflow-hidden border-b border-[#27272A] pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-36 lg:pb-24">
+    <section className="relative overflow-hidden border-b border-[#27272A] pt-16 pb-16 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24">
       {/* Subtle static ambient lighting */}
       <div
         aria-hidden="true"
