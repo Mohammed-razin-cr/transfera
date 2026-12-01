@@ -13,18 +13,6 @@
     var menu = header.querySelector('.site-menu');
     if (!inner || !menu) return;
 
-    var promo = header.querySelector('.promo-ribbon');
-    var promoClose = header.querySelector('.promo-close');
-    if (promo && sessionStorage.getItem('transfera_promo_dismissed') === '1') {
-      promo.classList.add('is-hidden');
-    }
-    if (promo && promoClose) {
-      promoClose.addEventListener('click', function () {
-        promo.classList.add('is-hidden');
-        try { sessionStorage.setItem('transfera_promo_dismissed', '1'); } catch (_) { }
-      });
-    }
-
     var dropdowns = Array.prototype.slice.call(menu.querySelectorAll('.nav-dropdown'));
     var collapsedAtWidth = 0;
 

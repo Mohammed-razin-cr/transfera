@@ -19,7 +19,7 @@ export default function HeroSection() {
 
       <div className="section-container relative z-10">
         <div className="section-inner">
-          <div className="mx-auto max-w-2xl text-center">
+          <div className="mx-auto max-w-3xl text-center">
             {/* Category Label */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
@@ -37,7 +37,9 @@ export default function HeroSection() {
 
             {/* Headline */}
             <h1 className="hero-heading mt-6">
-              Your files. Your devices. Seamlessly connected.
+              Your files. Your devices.
+              <br />
+              <span className="hero-heading-italic">Seamlessly connected.</span>
             </h1>
 
             {/* Supporting Description */}
