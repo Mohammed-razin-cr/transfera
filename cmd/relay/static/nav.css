@@ -154,10 +154,12 @@ a.promo-pill-glass:hover {
   align-items: center;
   gap: 0.625rem;
   min-block-size: 2.375rem;
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
-  font-size: 1.0625rem;
+  font-family: 'Gafter', 'Syne', var(--font-display, 'Space Grotesk', sans-serif);
+  font-size-adjust: from-font;
+  font-size: 1.125rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
+  line-height: 1;
   color: var(--text-primary, #F4F4F5);
 }
 

@@ -86,7 +86,7 @@ export default function TransferPreview() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#27272A] bg-[#111114] px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <span className="h-2 w-2 rounded-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.65)]" aria-hidden="true" />
-          <span className="text-sm font-medium text-[#F4F4F5]">Transfera</span>
+          <span className="brand-wordmark text-[15px] text-[#F4F4F5]">Transfera</span>
           <span className="text-xs text-[#94949E]">·</span>
           <span className="text-xs text-[#94949E]">Workflow preview</span>
         </div>

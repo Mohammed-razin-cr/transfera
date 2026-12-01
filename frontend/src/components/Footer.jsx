@@ -98,7 +98,7 @@ export default function Footer() {
                     className="h-5 w-5 object-contain"
                   />
                 </span>
-                <span className="text-[15px] font-semibold tracking-tight text-[#F4F4F5]">
+                <span className="brand-wordmark text-lg text-[#F4F4F5]">
                   Transfera
                 </span>
               </Link>
