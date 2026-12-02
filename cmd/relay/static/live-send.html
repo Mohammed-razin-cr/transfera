@@ -566,7 +566,7 @@
     }
 
     const CHUNK = 64 * 1024;
-    const NEGOTIATE_TIMEOUT_MS = 5000;
+    const NEGOTIATE_TIMEOUT_MS = 3500;
     let peerSupportsAesGcm = false;
     let aesGcmKey = null;
 
@@ -1258,26 +1258,26 @@
       return 63 * 1024;
     }
 
-    function waitDCDrain(maxBuf = 12 * 1024 * 1024, lowThreshold = 4 * 1024 * 1024) {
+    function waitDCDrain(maxBuf = 16 * 1024 * 1024, lowThreshold = 6 * 1024 * 1024) {
       if (dc.bufferedAmount <= maxBuf) return Promise.resolve();
       return new Promise(resolve => {
         let done = false;
         const finish = () => { if (done) return; done = true; dc.removeEventListener('bufferedamountlow', finish); clearTimeout(t); resolve() };
         try { dc.bufferedAmountLowThreshold = lowThreshold } catch (_) { }
         dc.addEventListener('bufferedamountlow', finish);
-        const t = setTimeout(finish, 50);
+        const t = setTimeout(finish, 25);
       });
     }
 
     async function streamFile(file, sendFn) {
       const useAesGcm = !!(peerSupportsAesGcm && aesGcmKey);
-      const chunkSize = sendFn === sendDC ? getOptimalChunkSize() : 128 * 1024;
+      const chunkSize = sendFn === sendDC ? getOptimalChunkSize() : (useAesGcm ? 512 * 1024 : 256 * 1024);
       const meta = { filename: file.name, size: file.size, chunks: Math.ceil(file.size / chunkSize) };
       if (useAesGcm) meta.cipher = 'aes-gcm';
       await sendFn(encode(MSG_METADATA, new TextEncoder().encode(JSON.stringify(meta))));
 
-      const READ_SLAB = 8 * 1024 * 1024;
-      const PIPELINE = 8;
+      const READ_SLAB = 16 * 1024 * 1024;
+      const PIPELINE = 16;
       let slabOffset = 0;
       let nextSlabPromise = file.size > 0 ? file.slice(0, Math.min(READ_SLAB, file.size)).arrayBuffer() : null;
       const startTime = performance.now();
@@ -1348,13 +1348,13 @@
     }
 
     async function sendRawDC(frame) {
-      if (dc.bufferedAmount > 12 * 1024 * 1024) { await waitDCDrain() }
+      if (dc.bufferedAmount > 16 * 1024 * 1024) { await waitDCDrain() }
       dc.send(frame);
     }
 
     async function sendRawWS(frame) {
-      if (ws.bufferedAmount > 8 * 1024 * 1024) {
-        while (ws.bufferedAmount > 4 * 1024 * 1024) { await sleep(5) }
+      if (ws.bufferedAmount > 16 * 1024 * 1024) {
+        while (ws.bufferedAmount > 8 * 1024 * 1024) { await sleep(1) }
       }
       ws.send(frame);
     }
@@ -1374,8 +1374,8 @@
     }
 
     async function sendWS(plaintext) {
-      if (ws.bufferedAmount > 8 * 1024 * 1024) {
-        while (ws.bufferedAmount > 4 * 1024 * 1024) { await sleep(5) }
+      if (ws.bufferedAmount > 16 * 1024 * 1024) {
+        while (ws.bufferedAmount > 8 * 1024 * 1024) { await sleep(1) }
       }
       ws.send(encrypt(plaintext, keyBytes));
     }

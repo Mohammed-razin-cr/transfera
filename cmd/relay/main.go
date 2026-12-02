@@ -743,7 +743,9 @@ func main() {
 		rl:          newIPLimiter(cfg.rateLimitPerMin),
 	}
 	s.upgrader = websocket.Upgrader{
-		CheckOrigin: originChecker(cfg, log),
+		ReadBufferSize:  256 * 1024,
+		WriteBufferSize: 256 * 1024,
+		CheckOrigin:     originChecker(cfg, log),
 	}
 	defer s.fileStore.Shutdown()
 	defer s.roomManager.Shutdown()
