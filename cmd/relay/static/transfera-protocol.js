@@ -79,6 +79,49 @@ async function decryptAesGcm(data, aesKey) {
   return new Uint8Array(pt);
 }
 
+// Vault envelope prefix ("TAG1") identifying hardware AES-256-GCM blobs.
+const VAULT_GCM_MAGIC = [0x54, 0x41, 0x47, 0x31];
+
+function isVaultGcmBlob(bytes) {
+  return !!(
+    bytes &&
+    bytes.length >= 4 + 12 + 16 &&
+    bytes[0] === VAULT_GCM_MAGIC[0] &&
+    bytes[1] === VAULT_GCM_MAGIC[1] &&
+    bytes[2] === VAULT_GCM_MAGIC[2] &&
+    bytes[3] === VAULT_GCM_MAGIC[3]
+  );
+}
+
+async function encryptVaultBlob(plaintextBytes, keyBytes) {
+  if (!hasWebCrypto()) {
+    return encrypt(plaintextBytes, keyBytes);
+  }
+  const aesKey = await importAesGcmKey(keyBytes);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, plaintextBytes);
+  const out = new Uint8Array(4 + 12 + ct.byteLength);
+  out.set(VAULT_GCM_MAGIC, 0);
+  out.set(iv, 4);
+  out.set(new Uint8Array(ct), 16);
+  return out;
+}
+
+async function decryptVaultBlob(encryptedBytes, keyBytes) {
+  if (isVaultGcmBlob(encryptedBytes) && hasWebCrypto()) {
+    try {
+      const aesKey = await importAesGcmKey(keyBytes);
+      const iv = encryptedBytes.subarray(4, 16);
+      const ct = encryptedBytes.subarray(16);
+      const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+      return new Uint8Array(pt);
+    } catch (_) {
+      // Fall through in case a random NaCl nonce started with TAG1 bytes.
+    }
+  }
+  return decrypt(encryptedBytes, keyBytes);
+}
+
 function formatSize(bytes) {
   if (bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB'];

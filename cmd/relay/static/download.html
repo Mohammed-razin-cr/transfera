@@ -1473,14 +1473,11 @@
 
         $('load-status').textContent = 'decrypting';
         $('progress').style.width = '80%';
-        $('ptext').textContent = 'NaCl secretbox · opening payload';
-
-        const nonce = encrypted.slice(0, 24);
-        const ciphertext = encrypted.slice(24);
+        $('ptext').textContent = (isVaultGcmBlob(encrypted) ? 'AES-256-GCM' : 'NaCl secretbox') + ' · opening payload';
 
         let decrypted;
         try {
-          decrypted = nacl.secretbox.open(ciphertext, nonce, key);
+          decrypted = await decryptVaultBlob(encrypted, key);
         } catch (e) {
           showError('Decryption error: ' + (e.message || 'corrupted data'));
           return;

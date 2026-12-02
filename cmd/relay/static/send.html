@@ -198,17 +198,12 @@ async function handleFiles(filesIn){
     }
 
     document.getElementById('enc-progress').style.width='60%';
-    document.getElementById('enc-text').textContent='encrypting…';
+    document.getElementById('enc-text').textContent=hasWebCrypto()?'encrypting (AES-256-GCM)…':'encrypting…';
 
-    const nonce=nacl.randomBytes(24);
-    const ciphertext=nacl.secretbox(payload,nonce,keyBytes);
-
-    const encrypted=new Uint8Array(24+ciphertext.length);
-    encrypted.set(nonce);
-    encrypted.set(ciphertext,24);
+    const encrypted=await encryptVaultBlob(payload,keyBytes);
 
     document.getElementById('enc-progress').style.width='100%';
-    document.getElementById('enc-text').textContent='encrypted · '+formatSize(encrypted.length);
+    document.getElementById('enc-text').textContent=(hasWebCrypto()?'AES-256-GCM · ':'NaCl · ')+formatSize(encrypted.length);
 
     show('uploading');
     document.getElementById('up-name').textContent=fileListArr.length===1?fileListArr[0].name:(fileListArr.length+' files');

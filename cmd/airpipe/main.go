@@ -308,7 +308,7 @@ func sendMailbox(httpRelay, uploadPath, filename, phrase, derivedToken string, d
 	payload.Write(fnBytes)
 	payload.Write(plaintext)
 
-	ciphertext, err := crypto.Encrypt(payload.Bytes(), derivedKey)
+	ciphertext, err := crypto.EncryptVault(payload.Bytes(), derivedKey)
 	if err != nil {
 		return fmt.Errorf("encryption failed: %w", err)
 	}
@@ -343,7 +343,7 @@ func sendMailboxNative(httpRelay string, paths []string, phrase, derivedToken st
 	if err != nil {
 		return fmt.Errorf("pack files: %w", err)
 	}
-	ciphertext, err := crypto.Encrypt(plaintext, derivedKey)
+	ciphertext, err := crypto.EncryptVault(plaintext, derivedKey)
 	if err != nil {
 		return fmt.Errorf("encryption failed: %w", err)
 	}
@@ -651,7 +651,7 @@ func cmdDownload(relay string, args []string) error {
 	fmt.Printf("\r  Fetched %s✓%s  %s(%s)%s\n", colorGreen, colorReset, colorDim, fmtBytes(int64(len(ciphertext))), colorReset)
 
 	fmt.Print("  Decrypting...")
-	plaintext, err := crypto.Decrypt(ciphertext, derivedKey[:])
+	plaintext, err := crypto.DecryptVault(ciphertext, derivedKey[:])
 	if err != nil {
 		return fmt.Errorf("decryption failed (wrong Access Key?): %w", err)
 	}

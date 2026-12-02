@@ -131,3 +131,40 @@ func TestEncryptNondeterministic(t *testing.T) {
 		t.Fatal("encrypting same plaintext should produce different ciphertexts (random nonce)")
 	}
 }
+
+func TestVaultGCMRoundtripAndLegacyFallback(t *testing.T) {
+	key, _ := GenerateKey()
+	plaintext := []byte("vault aes-gcm payload 123456")
+
+	gcmBlob, err := EncryptVault(plaintext, key)
+	if err != nil {
+		t.Fatalf("EncryptVault failed: %v", err)
+	}
+	if !bytes.HasPrefix(gcmBlob, []byte(VaultGCMMagic)) {
+		t.Fatalf("expected prefix %q, got %q", VaultGCMMagic, gcmBlob[:4])
+	}
+	gotGCM, err := DecryptVault(gcmBlob, key)
+	if err != nil {
+		t.Fatalf("DecryptVault (GCM) failed: %v", err)
+	}
+	if !bytes.Equal(plaintext, gotGCM) {
+		t.Fatalf("GCM mismatch: got %q want %q", gotGCM, plaintext)
+	}
+
+	legacyBlob, err := Encrypt(plaintext, key)
+	if err != nil {
+		t.Fatalf("Encrypt (legacy) failed: %v", err)
+	}
+	gotLegacy, err := DecryptVault(legacyBlob, key)
+	if err != nil {
+		t.Fatalf("DecryptVault (legacy) failed: %v", err)
+	}
+	if !bytes.Equal(plaintext, gotLegacy) {
+		t.Fatalf("legacy mismatch: got %q want %q", gotLegacy, plaintext)
+	}
+
+	wrongKey, _ := GenerateKey()
+	if _, err := DecryptVault(gcmBlob, wrongKey); err == nil {
+		t.Fatal("expected DecryptVault to reject wrong key")
+	}
+}

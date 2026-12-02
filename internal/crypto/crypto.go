@@ -1,6 +1,9 @@
 package crypto
 
 import (
+	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
@@ -10,8 +13,11 @@ import (
 )
 
 const (
-	KeySize   = 32
-	NonceSize = 24
+	KeySize      = 32
+	NonceSize    = 24
+	GCMNonceSize = 12
+	// VaultGCMMagic versions AES-256-GCM Vault blobs while preserving legacy NaCl compatibility.
+	VaultGCMMagic = "TAG1"
 )
 
 func GenerateKey() ([]byte, error) {
@@ -78,4 +84,47 @@ func EncryptChunk(chunk, key []byte) ([]byte, error) {
 
 func DecryptChunk(encryptedChunk, key []byte) ([]byte, error) {
 	return Decrypt(encryptedChunk, key)
+}
+
+// EncryptVault encrypts a Vault payload with hardware-accelerated AES-256-GCM
+// prefixed by VaultGCMMagic ("TAG1" || 12-byte IV || ciphertext+tag).
+func EncryptVault(plaintext, key []byte) ([]byte, error) {
+	if len(key) != KeySize {
+		return nil, errors.New("invalid key size")
+	}
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		return nil, err
+	}
+	gcm, err := cipher.NewGCM(block)
+	if err != nil {
+		return nil, err
+	}
+	headerLen := len(VaultGCMMagic) + GCMNonceSize
+	out := make([]byte, headerLen, headerLen+len(plaintext)+gcm.Overhead())
+	copy(out, VaultGCMMagic)
+	nonce := out[len(VaultGCMMagic):headerLen]
+	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
+		return nil, err
+	}
+	return gcm.Seal(out, nonce, plaintext, nil), nil
+}
+
+// DecryptVault decrypts either a TAG1 AES-256-GCM Vault blob or a legacy NaCl secretbox blob.
+func DecryptVault(ciphertext, key []byte) ([]byte, error) {
+	if len(key) != KeySize {
+		return nil, errors.New("invalid key size")
+	}
+	headerLen := len(VaultGCMMagic) + GCMNonceSize
+	if len(ciphertext) >= headerLen+16 && bytes.HasPrefix(ciphertext, []byte(VaultGCMMagic)) {
+		if block, err := aes.NewCipher(key); err == nil {
+			if gcm, err := cipher.NewGCM(block); err == nil {
+				nonce := ciphertext[len(VaultGCMMagic):headerLen]
+				if pt, err := gcm.Open(nil, nonce, ciphertext[headerLen:], nil); err == nil {
+					return pt, nil
+				}
+			}
+		}
+	}
+	return Decrypt(ciphertext, key)
 }
