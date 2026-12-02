@@ -619,15 +619,17 @@ function enqueueDataFrame(rawBuf){
   });
 }
 
+const aesReady=hasWebCrypto()?importAesGcmKey(keyBytes).then(k=>{aesGcmKey=k;}).catch(()=>{}):Promise.resolve();
+
 ws=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws/'+token+'?role=recipient');
 ws.binaryType='arraybuffer';
 
-ws.onopen=()=>{
+ws.onopen=async()=>{
+  await aesReady;
   const s=$('ws-status');
   s.classList.remove('err');s.classList.add('live');
   s.innerHTML='<span class="dot" aria-hidden="true"></span>Gateway online';
-  if(hasWebCrypto()){importAesGcmKey(keyBytes).then(k=>{aesGcmKey=k;}).catch(()=>{});}
-  ws.send(encrypt(encode(MSG_PEER_JOIN,hasWebCrypto()?new Uint8Array([1]):new Uint8Array(0)),keyBytes));
+  ws.send(encrypt(encode(MSG_PEER_JOIN,(hasWebCrypto()&&aesGcmKey)?new Uint8Array([1]):new Uint8Array(0)),keyBytes));
   phase='waiting';
   show('waiting');
 };
@@ -700,6 +702,10 @@ ws.onmessage=async(evt)=>{
     return;
   }
   if(msg.type===MSG_DirectLink_READY){
+    return;
+  }
+  if(msg.type===MSG_CLIPBOARD||msg.type===MSG_SESSION_END){
+    recvQueue=recvQueue.then(()=>handleDataMessage(msg));
     return;
   }
 };

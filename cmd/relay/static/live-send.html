@@ -1360,17 +1360,16 @@
     }
 
     async function sendDC(plaintext) {
-      if (dc.bufferedAmount > 8 * 1024 * 1024) { await waitDCDrain() }
       const ciphertext = encrypt(plaintext, keyBytes);
       const maxMsg = (typeof pc !== 'undefined' && pc && pc.sctp && pc.sctp.maxMessageSize) ? pc.sctp.maxMessageSize : 65536;
       if (ciphertext.byteLength <= maxMsg) {
+        if (dc.bufferedAmount > 8 * 1024 * 1024) { await waitDCDrain() }
         dc.send(ciphertext);
+      } else if (ws && ws.readyState === WebSocket.OPEN) {
+        // Fallback to WebSocket when single encrypted control/clipboard frame exceeds SCTP maxMessageSize
+        await sendWS(plaintext);
       } else {
-        const MAX_FRAME = Math.min(maxMsg, 65536);
-        for (let off = 0; off < ciphertext.byteLength; off += MAX_FRAME) {
-          if (dc.bufferedAmount > 8 * 1024 * 1024) { await waitDCDrain() }
-          dc.send(ciphertext.slice(off, off + MAX_FRAME));
-        }
+        throw new Error('Payload exceeds direct channel frame size limit');
       }
     }
 
@@ -1441,7 +1440,7 @@
         }
 
         const payload = new TextEncoder().encode(val);
-        const sendFn = usingDirectLinkMedia ? sendDC : sendWS;
+        const sendFn = (usingDirectLinkMedia && payload.length <= 60 * 1024) ? sendDC : sendWS;
 
         $('filename').textContent = 'Text Snippet';
         $('send-size').textContent = formatSize(payload.length);
@@ -1450,7 +1449,7 @@
         $('speed').textContent = '';
 
         await sendFn(encode(MSG_CLIPBOARD, payload));
-        if (usingDirectLinkMedia) {
+        if (sendFn === sendDC) {
           while (dc.bufferedAmount > 0) { await sleep(10); }
         }
         await sendFn(encode(MSG_SESSION_END, new Uint8Array(0)));

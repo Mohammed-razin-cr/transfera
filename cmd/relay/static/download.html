@@ -726,6 +726,33 @@
       color: var(--status-success);
     }
 
+    .field-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .clip-textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .clip-textarea:focus {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
     /* Error Banner & Actions */
     .error-box {
       margin-top: 16px;
@@ -1183,6 +1210,39 @@
           <p class="block-sub">Stay on this page to receive another batch from the Origin Node.</p>
         </section>
 
+        <!-- 6b. Received Text Snippet -->
+        <section id="received-text" class="block hidden">
+          <div class="state-head">
+            <div class="state-icon-box is-success">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+            </div>
+            <div class="state-title-wrap">
+              <div class="state-eyebrow is-success">Delivered</div>
+              <h1>Received text</h1>
+            </div>
+          </div>
+
+          <div class="transport" id="text-transport"></div>
+          <p class="block-sub">The Origin Node shared a text snippet or link encrypted end-to-end.</p>
+
+          <div style="margin-top:16px;">
+            <label for="textoutput" class="field-label">Decrypted content</label>
+            <textarea id="textoutput" class="clip-textarea" readonly></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="copy-text-btn">Copy to Clipboard</button>
+            <a href="#" target="_blank" rel="noopener noreferrer" id="open-link-btn" class="btn-secondary"
+              style="display:none;">Open Link ↗</a>
+            <button type="button" class="btn-secondary" id="continue-session-btn"
+              style="display:none;">Continue</button>
+          </div>
+        </section>
+
         <!-- 7. Session Complete -->
         <section id="complete" class="block hidden">
           <div class="state-head">
@@ -1304,11 +1364,12 @@
       loading: 2,
       receiving: 2,
       'ready-more': 3,
+      'received-text': 3,
       complete: 3,
     };
 
     function show(id) {
-      ['lookup', 'loading', 'waiting', 'negotiating', 'receiving', 'ready-more', 'complete', 'error'].forEach(x => $(x).classList.add('hidden'));
+      ['lookup', 'loading', 'waiting', 'negotiating', 'receiving', 'ready-more', 'received-text', 'complete', 'error'].forEach(x => $(x).classList.add('hidden'));
       $(id).classList.remove('hidden');
 
       const card = $('transfer-card');
@@ -1510,16 +1571,17 @@
     function runLive() {
       phase = 'waiting';
       show('waiting');
-      if (hasWebCrypto()) {
-        importAesGcmKey(key).then(k => { aesGcmKey = k; }).catch(() => { });
-      }
+      const aesReady = hasWebCrypto()
+        ? importAesGcmKey(key).then(k => { aesGcmKey = k; }).catch(() => { })
+        : Promise.resolve();
 
       ws = new WebSocket((location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws/' + token);
       ws.binaryType = 'arraybuffer';
 
-      ws.onopen = () => {
+      ws.onopen = async () => {
+        await aesReady;
         // announce presence + WebCrypto AES-GCM capability to Origin Node
-        const cap = hasWebCrypto() ? new Uint8Array([1]) : new Uint8Array(0);
+        const cap = (hasWebCrypto() && aesGcmKey) ? new Uint8Array([1]) : new Uint8Array(0);
         ws.send(encrypt(encode(MSG_PEER_JOIN, cap), key));
       };
 
@@ -1592,6 +1654,10 @@
           return;
         }
         if (msg.type === MSG_DirectLink_READY) {
+          return;
+        }
+        if (msg.type === MSG_CLIPBOARD || msg.type === MSG_SESSION_END) {
+          recvQueue = recvQueue.then(() => handleDataMessage(msg));
           return;
         }
         if (transport === 'ws') {
@@ -1704,6 +1770,34 @@
         finishOneFile();
         return;
       }
+      if (msg.type === MSG_CLIPBOARD) {
+        try {
+          const text = new TextDecoder().decode(msg.payload);
+          $('textoutput').value = text;
+
+          const openLinkBtn = $('open-link-btn');
+          const isUrl = /^(https?:\/\/[^\s]+)$/i.test(text.trim());
+          if (isUrl) {
+            openLinkBtn.href = text.trim();
+            openLinkBtn.style.display = 'inline-flex';
+          } else {
+            openLinkBtn.style.display = 'none';
+          }
+
+          $('text-transport').textContent = transport === 'DirectLink' ? 'direct · WebRTC DataChannel' : 'via Secure Gateway';
+          show('received-text');
+
+          filesReceived++;
+          lastSavedName = 'Text Snippet';
+          lastSavedSize = msg.payload.length;
+          totalSavedBytes += msg.payload.length;
+          filesThisBatch++;
+          batchBytesSent += msg.payload.length;
+        } catch (e) {
+          showError('Failed to parse incoming text clipboard: ' + e);
+        }
+        return;
+      }
       if (msg.type === MSG_SESSION_END) {
         pauseBetweenBatches();
         return;
@@ -1752,8 +1846,25 @@
       if (pt) pt.textContent = filesReceived > 0 ? `${filesReceived} saved this session (${formatSize(totalSavedBytes)})` : '';
       filesThisBatch = 0;
       batchBytesSent = 0;
-      show('ready-more');
+      if (lastSavedName !== 'Text Snippet') {
+        show('ready-more');
+      } else {
+        $('continue-session-btn').style.display = 'inline-flex';
+      }
     }
+
+    $('copy-text-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText($('textoutput').value);
+      const btn = $('copy-text-btn');
+      const oldText = btn.textContent;
+      btn.textContent = 'Copied to clipboard';
+      setTimeout(() => { btn.textContent = oldText; }, 1500);
+    });
+
+    $('continue-session-btn').addEventListener('click', () => {
+      $('continue-session-btn').style.display = 'none';
+      show('ready-more');
+    });
 
     function finalizeSessionTotals() {
       if (sessionFinalized) return;
