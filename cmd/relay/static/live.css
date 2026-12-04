@@ -1550,9 +1550,20 @@ progress.transfer-progress::-moz-progress-bar {
   position: relative;
   z-index: 1;
   border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, rgba(17, 17, 20, 0.45) 0%, rgba(9, 9, 11, 0.9) 100%);
   padding-block: 16px max(16px, env(safe-area-inset-bottom, 0px));
   padding-inline-start: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-left, 0px));
   padding-inline-end: max(clamp(1rem, 4vw, 2rem), env(safe-area-inset-right, 0px));
+}
+
+.bottom-bar::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(240, 0, 100, 0.45) 50%, transparent 100%);
 }
 
 .bottom-bar-inner {
